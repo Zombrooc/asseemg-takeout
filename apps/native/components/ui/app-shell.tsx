@@ -38,14 +38,12 @@ export function AppShell({ active, children }: Props) {
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
       <View style={styles.header}>
-        <View style={styles.brand} accessibilityLabel="Thevent Takeout">
+        <View style={styles.brand} accessibilityLabel="ASSEEMG Takeout">
           <View style={styles.brandSymbol}>
-            <Text style={styles.brandSymbolText}>t.</Text>
+            <Text style={styles.brandSymbolText}>A</Text>
           </View>
           <View>
-            <Text style={styles.brandName}>
-              the<Text style={styles.brandAccent}>vent</Text>
-            </Text>
+            <Text style={styles.brandName}>ASSEEMG</Text>
             <Text style={styles.brandCaption}>TAKEOUT</Text>
           </View>
         </View>
