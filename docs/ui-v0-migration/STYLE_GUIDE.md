@@ -1,5 +1,8 @@
 # Guia de estilo — Tamagui (apps/native)
 
+> This guide documents the retired Tamagui bridge only. The active policy is
+> `apps/native/docs/STYLE_SYSTEM.md`.
+
 ## Tokens de cor (V0)
 
 Definidos em `apps/native/tamagui.config.ts`. Uso em temas `light` e `dark`:

@@ -18,6 +18,8 @@ Manter configuração Metro mínima e estável para Expo + Uniwind + monorepo.
 pnpm --filter native run dev
 pnpm --filter native run test
 pnpm --dir apps/native lint:ui
+pnpm --dir apps/native typecheck
+pnpm --dir apps/native check:style-system
 node scripts/test-harness/run-bundle-check.mjs
 ```
 

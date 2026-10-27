@@ -1,5 +1,5 @@
-import React, { createContext, useContext, useEffect, useMemo } from "react";
-import { Uniwind, useUniwind } from "uniwind";
+import React, { createContext, useContext, useMemo } from "react";
+import { useUniwind } from "uniwind";
 
 type AppThemeContextType = {
   currentTheme: string;
@@ -11,10 +11,6 @@ const AppThemeContext = createContext<AppThemeContextType | undefined>(undefined
 
 export const AppThemeProvider = ({ children }: { children: React.ReactNode }) => {
   const { theme } = useUniwind();
-
-  useEffect(() => {
-    Uniwind.setTheme("light");
-  }, []);
 
   const isLight = useMemo(() => {
     return theme === "light";

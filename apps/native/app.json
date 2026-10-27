@@ -1,7 +1,7 @@
 {
   "expo": {
     "scheme": "pickup",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "orientation": "default",
     "web": {
       "bundler": "metro"

@@ -45,17 +45,34 @@ describe("metro-resolution contract (non-regression)", () => {
 
   it("contract 5: application sources must not have compiled JavaScript duplicates", () => {
     const generatedFiles: string[] = [];
+    const sourceFiles = new Set<string>();
     const visit = (directory: string) => {
       for (const entry of readdirSync(directory, { withFileTypes: true })) {
         const absolutePath = path.join(directory, entry.name);
         if (entry.isDirectory()) visit(absolutePath);
-        else if (entry.name.endsWith(".js")) generatedFiles.push(absolutePath);
+        else if (entry.name.endsWith(".ts") || entry.name.endsWith(".tsx")) {
+          sourceFiles.add(absolutePath.replace(/\.tsx?$/, ""));
+        } else if (entry.name.endsWith(".js") || entry.name.endsWith(".jsx")) {
+          generatedFiles.push(absolutePath);
+        }
       }
     };
 
-    for (const directory of ["app", "components", "contexts", "lib", "utils"]) {
+    for (const directory of ["app", "components", "contexts", "lib", "theme", "utils"]) {
       visit(path.join(NATIVE_ROOT, directory));
     }
+
+    const shadowingDuplicates = generatedFiles.filter((file) =>
+      sourceFiles.has(file.replace(/\.jsx?$/, "")),
+    );
+    expect(shadowingDuplicates).toEqual([]);
     expect(generatedFiles).toEqual([]);
+  });
+
+  it("contract 6: the effective resolver can load TypeScript sources without a global extension override", () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const config = require(METRO_CONFIG_PATH) as { resolver?: { sourceExts?: string[] } };
+    expect(config.resolver?.sourceExts).toEqual(expect.arrayContaining(["ts", "tsx", "js", "jsx"]));
+    expect(config.resolver?.sourceExts).not.toEqual(["ts", "tsx", "js", "jsx"]);
   });
 });

@@ -6,8 +6,10 @@
     "scripts": {
         "start": "expo start",
         "dev": "expo start --clear",
-        "lint": "biome lint . || echo \"native lint debt tracked in docs/audit.md\"",
+        "lint": "biome lint .",
         "lint:ui": "biome lint app components contexts lib theme metro.config.js --diagnostic-level=error",
+        "typecheck": "tsc --noEmit",
+        "check:style-system": "jest __tests__/regression/metro-resolution.contract.test.ts __tests__/regression/style-system.contract.test.ts --runInBand",
         "android": "expo run:android",
         "android:build:release": "eas build -p android --profile production --non-interactive",
         "ios": "expo run:ios",

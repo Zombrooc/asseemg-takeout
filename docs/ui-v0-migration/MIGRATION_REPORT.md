@@ -1,5 +1,9 @@
 # UI v0 Migration Report — Tamagui
 
+> Superseded for active native development by `apps/native/docs/STYLE_SYSTEM.md`.
+> The Tamagui bridge below is historical: no active route imports
+> `components/mobile-tamagui` or `components/ui-tamagui`.
+
 ## Resumo
 
 Migração estrutural do app mobile (`apps/native`) de HeroUI Native + Uniwind para Tamagui como sistema de UI, mantendo contrato funcional (pairing, home, event, audit, confirm modal, offline queue). HeroUI/Uniwind permanecem no layout durante a transição (bridge mode).

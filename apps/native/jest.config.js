@@ -1,8 +1,8 @@
 /** @type {import('jest').Config} */
 module.exports = {
   roots: ["<rootDir>"],
-  // The .js files beside the TypeScript sources are generated artifacts.
-  // Running both copies doubles tests and makes Jest resolve stale modules.
+  // Product sources are TypeScript-only. JS remains available here because Jest
+  // and third-party packages legitimately use it, never as a sibling source.
   testMatch: ["**/__tests__/**/*.test.(ts|tsx)"],
   testPathIgnorePatterns: ["\\.render\\.test\\.tsx$"],
   moduleFileExtensions: ["ts", "tsx", "js", "jsx", "json", "node"],

@@ -56,3 +56,9 @@ Estas instruções são a fonte operacional para agentes e IAs. O sistema está 
 - Sincronização: `docs/local-first-sync.md`
 - Runbook: `docs/runbook.md`
 - Regras agenticas: `.cursor/rules/takeout-offline.mdc` e `.cursor/rules/testing-regression.mdc`
+
+## Estilo mobile (complemento autoritativo)
+
+- A fonte de verdade de UI é TS/TSX. Não criar JavaScript compilado ao lado de fontes em `apps/native/app`, `components`, `contexts`, `lib`, `theme` ou `utils`; configurações JS de ferramentas são exceções legítimas.
+- Consulte `apps/native/docs/STYLE_SYSTEM.md` antes de criar ou alterar tela, primitive ou configuração Metro. O native é light-only até que uma mudança de produto implemente e valide os dois temas.
+- Para alterações de infraestrutura visual, execute `typecheck`, `lint`, `check:style-system`, Jest e export Android do pacote native.
