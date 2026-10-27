@@ -6,7 +6,7 @@ import type {
   ParticipantAlert,
 } from "@/lib/takeout-api-types";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "expo-router";
+import { Link, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { FlashList } from "@shopify/flash-list";
 import { StyleSheet, Text, View } from "react-native";
@@ -47,6 +47,7 @@ function normalizeParticipantBirthDate(participant: TakeoutParticipant): Takeout
 }
 
 export default function AuditScreen() {
+  const { eventId: requestedEventId } = useLocalSearchParams<{ eventId?: string }>();
   const { api, isPaired, isReachable, baseUrl, deviceId, accessToken } = useTakeoutConnection();
   const [persistedSourceType, setPersistedSourceType] = useState<TakeoutSourceType | null>(null);
 
@@ -56,7 +57,7 @@ export default function AuditScreen() {
     enabled: !!api && isPaired && isReachable,
   });
 
-  const event = eventsQuery.data?.[0] ?? null;
+  const event = eventsQuery.data?.find((item) => item.eventId === requestedEventId) ?? eventsQuery.data?.[0] ?? null;
   const eventId = event?.eventId ?? null;
 
   useTakeoutRealtime(eventId ?? undefined, baseUrl, deviceId, accessToken);

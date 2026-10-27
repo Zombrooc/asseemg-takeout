@@ -80,6 +80,13 @@ function ParticipantListItemComponent({
     ? name.split(" ").slice(0, 2).map((part) => part[0]).join("").toUpperCase()
     : "—";
   const hasAlerts = alerts.length > 0;
+  const borderColor = statusTone === "danger" || hasAlerts
+    ? token.dangerStrong
+    : statusTone === "warning"
+      ? token.warningStrong
+      : statusTone === "success"
+        ? token.successStrong
+        : token.borderSubtle;
   const iconName = state.showDismissConflict
     ? "alert-circle-outline"
     : lockedByOther
@@ -93,6 +100,7 @@ function ParticipantListItemComponent({
       style={styles.card}
       testID={`participant-list-item-${id}`}
     >
+      <View pointerEvents="none" style={[styles.statusRail, { backgroundColor: borderColor }]} />
       <View style={styles.mainRow}>
         <View style={[styles.avatar, hasAlerts && styles.alertAvatar]} testID={`participant-alert-icon-${id}`}>
           {hasAlerts ? <Ionicons name="warning-outline" size={19} color={token.dangerStrong} /> : <Text style={styles.avatarText}>{initials}</Text>}
@@ -168,7 +176,10 @@ function ParticipantListItemComponent({
 export const ParticipantListItem = memo(ParticipantListItemComponent);
 
 const styles = StyleSheet.create({
-  card: { marginHorizontal: 18, marginBottom: 9, padding: 0, backgroundColor: token.surface, borderWidth: 1, borderColor: token.borderSubtle, borderRadius: 13 },
+  card: { marginBottom: 9, padding: 0, backgroundColor: token.surface, borderWidth: 1, borderColor: token.borderSubtle, borderRadius: 13 },
+  // Keep the rail inside the card's border box so rounded corners remain visible
+  // without relying on overflow clipping (which is unsafe for dynamic cards).
+  statusRail: { position: "absolute", left: 1, top: 1, bottom: 1, width: 3, borderTopLeftRadius: 11, borderBottomLeftRadius: 11 },
   placeholderCard: { minHeight: 132, paddingHorizontal: 16, paddingVertical: 18, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9 },
   placeholderText: { color: token.textTertiary, fontSize: 12, fontWeight: "600" },
   mainRow: { paddingHorizontal: 12, paddingVertical: 14, flexDirection: "row", alignItems: "flex-start", gap: 11 },
@@ -180,7 +191,7 @@ const styles = StyleSheet.create({
   ticket: { color: token.textTertiary, fontSize: 11.5, lineHeight: 16, marginTop: 5 },
   statusPill: { alignSelf: "flex-start", marginTop: 8, paddingHorizontal: 9, paddingVertical: 4, borderRadius: 999, backgroundColor: token.surfaceMuted },
   status: { fontSize: 10, lineHeight: 13, fontWeight: "800" },
-  actionButton: { width: 44, minWidth: 44, height: 44, minHeight: 44, paddingHorizontal: 0, paddingVertical: 0, flexShrink: 0 },
+  actionButton: { width: 44, minWidth: 44, height: 44, minHeight: 44, paddingHorizontal: 0, paddingVertical: 0, flexShrink: 0, borderColor: token.borderSubtle },
   dismissButton: { minHeight: 38, paddingHorizontal: 10, flexShrink: 0 },
   alertBox: { marginLeft: 61, marginRight: 12, marginBottom: 12, flexDirection: "row", alignItems: "flex-start", gap: 7 },
   alertCopy: { flex: 1 },

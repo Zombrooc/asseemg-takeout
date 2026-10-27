@@ -16,10 +16,12 @@ import { Alert, BackHandler } from "react-native";
 
 import {
 	OfflineQueueNotice,
+	EventActionsSheet,
+	SyncQueueSheet,
 	QrTicketScannerOverlay,
 	QuickActionsRow,
 	SearchBar,
-	SummaryStats,
+	DeliveryStats,
 } from "@/components/mobile/event";
 import { EditParticipantModal } from "@/components/mobile/event/edit-participant-modal";
 import { LegacyCreateParticipantModal } from "@/components/mobile/event/legacy-create-participant-modal";
@@ -58,11 +60,16 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { StyleSheet, Text, View } from "react-native";
 import { Pressable } from "@/lib/primitives";
 import { recordTakeoutMetric } from "@/lib/takeout-metrics";
+import {
+	PARTICIPANT_LIST_FILTERS,
+	matchesParticipantListFilter,
+	type ParticipantListFilter,
+} from "@/lib/participant-list-filter";
 
 const PARTICIPANTS_REFRESH_INTERVAL_MS = 120_000;
 const EMPTY_PARTICIPANT_ALERTS: ParticipantAlert[] = [];
 const EMPTY_PARTICIPANT_ALERT_MAP: Record<string, ParticipantAlert[]> = {};
-const PARTICIPANT_LIST_CONTENT_STYLE = { paddingVertical: 8, backgroundColor: "#f6f7f8" };
+const PARTICIPANT_LIST_CONTENT_STYLE = { paddingVertical: 0, backgroundColor: "#ffffff" };
 const participantKeyExtractor = (entityKey: string) => entityKey;
 
 type SourceType = TakeoutSourceType;
@@ -180,6 +187,9 @@ export default function EventScreen() {
 	const [searchQuery, setSearchQuery] = useState("");
 	const [showQrScanner, setShowQrScanner] = useState(false);
 	const [showCreateModal, setShowCreateModal] = useState(false);
+	const [showEventActions, setShowEventActions] = useState(false);
+	const [showSyncQueue, setShowSyncQueue] = useState(false);
+	const [listFilter, setListFilter] = useState<ParticipantListFilter>("all");
 	const [offlineNoticeVisible, setOfflineNoticeVisible] = useState(false);
 	const [permission, requestPermission] = useCameraPermissions();
 	const qrScanInFlightRef = useRef(false);
@@ -290,12 +300,14 @@ export default function EventScreen() {
 	}, [eventId, sourceType, participants, participantAlertMap]);
 	const participantIds = useParticipantIds(eventId ?? "", sourceType);
 	const participantCounts = useParticipantCounts(eventId ?? "", sourceType);
-	const filteredParticipantIds = useMemo(
-		() => participantIds.length === 0
+	const filteredParticipantIds = useMemo(() => {
+		const searched = participantIds.length === 0
 			? participantIds
-			: participantStore.searchIds(eventId ?? "", sourceType, searchQuery),
-		[eventId, sourceType, searchQuery, participantIds],
-	);
+			: participantStore.searchIds(eventId ?? "", sourceType, searchQuery);
+		return listFilter === "all"
+			? searched
+			: searched.filter((key) => matchesParticipantListFilter(participantStore.get(key), listFilter));
+	}, [eventId, sourceType, searchQuery, participantIds, listFilter, participantCounts]);
 
 	const auditStatusByTicket = useMemo(() => {
 		const map = new Map<string, string>();
@@ -328,6 +340,10 @@ export default function EventScreen() {
 	const total = participantCounts.total;
 	const confirmed = participantCounts.confirmed;
 	const pending = total - confirmed;
+	const pendingQueueItems = useMemo(
+		() => (pendingQueueQuery.data ?? []).filter((item) => item.event_id === eventId),
+		[pendingQueueQuery.data, eventId],
+	);
 
 	const onQrScanned = useCallback(
 		({ data }: { data: string }) => {
@@ -607,8 +623,8 @@ export default function EventScreen() {
 					</Pressable>
 
 					{event ? (
-						<View style={eventStyles.heading}>
-							<View style={eventStyles.headingCopy}>
+							<View style={eventStyles.heading}>
+								<View style={eventStyles.headingCopy}>
 								<Text style={eventStyles.kicker}>Retirada de kits</Text>
 								<Text style={eventStyles.title} numberOfLines={3}>{event.name ?? eventId}</Text>
 								{event.startDate ? (
@@ -617,9 +633,19 @@ export default function EventScreen() {
 										<Text style={eventStyles.descriptionText}>{formatDateShort(event.startDate)}</Text>
 									</View>
 								) : null}
+								</View>
+								<View style={eventStyles.headingActions}>
+									<Pressable
+										style={({ pressed }) => [eventStyles.moreButton, pressed && eventStyles.pressed]}
+										onPress={() => setShowEventActions(true)}
+										accessibilityRole="button"
+										accessibilityLabel="Ações do evento"
+									>
+										<Ionicons name="ellipsis-horizontal" size={19} color="#64707e" />
+									</Pressable>
+									<View style={[eventStyles.liveDot, !isReachable && eventStyles.offlineDot]} />
+								</View>
 							</View>
-							<View style={[eventStyles.liveDot, !isReachable && eventStyles.offlineDot]} />
-						</View>
 					) : null}
 
 				{!isReachable ? (
@@ -641,27 +667,42 @@ export default function EventScreen() {
 					</Banner>
 				) : null}
 
-				<SummaryStats
+				<DeliveryStats
 					total={total}
-					confirmed={confirmed}
-					pending={pending}
-					pendingSync={participantCounts.pendingSync}
-					conflicts={participantCounts.conflicts}
+					synchronized={confirmed}
+					other={pending}
 				/>
 
 				<View style={eventStyles.searchArea}>
-					<SearchBar value={searchQuery} onChange={setSearchQuery} />
-					<QuickActionsRow
-						onScan={handleOpenQrScanner}
-						onCreateReservation={
-							sourceType === "legacy_csv" ? handleCreateReservation : undefined
-						}
-						createDisabled={!isReachable || reservedNumbers.length === 0}
-					/>
+					<View style={eventStyles.searchRow}>
+						<View style={eventStyles.searchField}>
+							<SearchBar value={searchQuery} onChange={setSearchQuery} />
+						</View>
+						<QuickActionsRow onScan={handleOpenQrScanner} />
+					</View>
 					<Text style={eventStyles.searchHelp}>Busque por nome, CPF ou número de peito.</Text>
 				</View>
 
-				<OfflineQueueNotice visible={offlineNoticeVisible} />
+								<OfflineQueueNotice
+									visible={offlineNoticeVisible || pendingQueueItems.length > 0}
+									count={pendingQueueItems.length}
+									onPress={() => setShowSyncQueue(true)}
+								/>
+
+								<View style={eventStyles.filters}>
+									{PARTICIPANT_LIST_FILTERS.map((filter) => (
+										<Pressable
+											key={filter.key}
+											testID={`participant-filter-${filter.key}`}
+											onPress={() => setListFilter(filter.key)}
+											style={[eventStyles.filterChip, listFilter === filter.key && eventStyles.filterChipActive]}
+											accessibilityRole="button"
+											accessibilityState={{ selected: listFilter === filter.key }}
+										>
+											<Text style={[eventStyles.filterText, listFilter === filter.key && eventStyles.filterTextActive]}>{filter.label}</Text>
+										</Pressable>
+									))}
+								</View>
 
 				<View style={eventStyles.participantHeading}>
 					<Text style={eventStyles.sectionTitle}>Participantes</Text>
@@ -705,6 +746,20 @@ export default function EventScreen() {
 				onClose={() => setEditingParticipant(null)}
 				onSubmit={(payload) => editParticipantMutation.mutate(payload)}
 			/>
+
+			<EventActionsSheet
+				visible={showEventActions}
+				canCreateReservation={sourceType === "legacy_csv" && reservedNumbers.length > 0}
+				onClose={() => setShowEventActions(false)}
+				onHistory={() => { setShowEventActions(false); router.push(`/(drawer)/audit?eventId=${encodeURIComponent(eventId)}`); }}
+				onQueue={() => { setShowEventActions(false); setShowSyncQueue(true); }}
+				onCreateReservation={() => { setShowEventActions(false); handleCreateReservation(); }}
+			/>
+			<SyncQueueSheet
+				visible={showSyncQueue}
+				items={pendingQueueItems}
+				onClose={() => setShowSyncQueue(false)}
+			/>
 		</>
 	);
 }
@@ -715,6 +770,8 @@ const eventStyles = StyleSheet.create({
 	back: { minHeight: 36, paddingVertical: 6, paddingRight: 8, flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start" },
 	backText: { color: "#64707e", fontSize: 12, fontWeight: "700" },
 	heading: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 2 },
+	headingActions: { alignItems: "flex-end", gap: 12, paddingTop: 1 },
+	moreButton: { width: 40, height: 40, borderRadius: 11, borderWidth: 1, borderColor: "#e0e5ea", alignItems: "center", justifyContent: "center" },
 	headingCopy: { flex: 1, minWidth: 0 },
 	kicker: { color: "#c93647", fontSize: 11, fontWeight: "800", letterSpacing: 0.6, textTransform: "uppercase" },
 	title: { color: "#151a20", fontSize: 26, lineHeight: 31, fontWeight: "800", letterSpacing: -1.4, marginTop: 7 },
@@ -724,7 +781,14 @@ const eventStyles = StyleSheet.create({
 	offlineDot: { backgroundColor: "#96600e" },
 	offlineBanner: { marginTop: 13 },
 	searchArea: { marginTop: 22 },
+	searchRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+	searchField: { flex: 1, minWidth: 0 },
 	searchHelp: { color: "#7d8793", fontSize: 11, marginTop: 8 },
+	filters: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 14 },
+	filterChip: { minHeight: 36, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: "#dce2e8", backgroundColor: "#ffffff", alignItems: "center", justifyContent: "center" },
+	filterChipActive: { borderColor: "#c93647", backgroundColor: "#fff1f3" },
+	filterText: { color: "#64707e", fontSize: 11, fontWeight: "700" },
+	filterTextActive: { color: "#c93647" },
 	listLoading: { minHeight: 220, justifyContent: "center", alignItems: "center", backgroundColor: "#ffffff" },
 	participantList: { flex: 1 },
 	participantHeading: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, marginTop: 22, marginBottom: 13 },

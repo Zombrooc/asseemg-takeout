@@ -1,40 +1,28 @@
 import { Button } from "@/components/ui";
 import { View } from "@/lib/primitives";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { StyleSheet } from "react-native";
 
 type Props = {
   onScan: () => void;
-  onCreateReservation?: () => void;
-  createDisabled?: boolean;
 };
 
-export function QuickActionsRow({
-  onScan,
-  onCreateReservation,
-  createDisabled = false,
-}: Props) {
+export function QuickActionsRow({ onScan }: Props) {
   return (
-    <View className="flex-row gap-2 flex-wrap items-center mt-2">
+    <View className="items-center">
       <Button
         testID="events-scan-ticket"
         size="sm"
-        variant="bordered"
-        className="px-4 py-2 rounded-xl min-h-[40px] border-border"
+        variant="danger"
+        style={styles.qrButton}
         onPress={onScan}
       >
-        <Ionicons name="qr-code-outline" size={20} color="#ffffff" />
+        <Ionicons name="qr-code-outline" size={21} color="#ffffff" />
       </Button>
-      {onCreateReservation ? (
-        <Button
-          variant="bordered"
-          size="sm"
-          className="px-4 py-2 rounded-xl min-h-[40px] border-border"
-          onPress={onCreateReservation}
-          isDisabled={createDisabled}
-        >
-          Cadastrar reserva
-        </Button>
-      ) : null}
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  qrButton: { width: 52, height: 44, minHeight: 44, paddingHorizontal: 0, paddingVertical: 0, borderRadius: 12 },
+});

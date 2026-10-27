@@ -12,7 +12,7 @@ export function SearchBar({
   placeholder?: string;
 }) {
   return (
-    <View className="relative mb-2 w-full">
+    <View className="relative w-full">
       <View className="absolute left-3 top-0 bottom-0 justify-center z-10 pointer-events-none">
         <Ionicons name="search" size={20} color="#64748b" />
       </View>

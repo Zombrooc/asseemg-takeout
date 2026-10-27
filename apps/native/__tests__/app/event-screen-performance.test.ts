@@ -19,7 +19,7 @@ describe("event screen confirmation performance", () => {
 			"const EMPTY_PARTICIPANT_ALERTS: ParticipantAlert[] = [];",
 		);
 		expect(source).toContain(
-			'const PARTICIPANT_LIST_CONTENT_STYLE = { paddingVertical: 8, backgroundColor: "#f6f7f8" };',
+			'const PARTICIPANT_LIST_CONTENT_STYLE = { paddingVertical: 0, backgroundColor: "#ffffff" };',
 		);
 		expect(source).toContain("keyExtractor={participantKeyExtractor}");
 		expect(source).toContain(
