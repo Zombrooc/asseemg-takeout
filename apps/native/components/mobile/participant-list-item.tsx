@@ -176,10 +176,10 @@ function ParticipantListItemComponent({
 export const ParticipantListItem = memo(ParticipantListItemComponent);
 
 const styles = StyleSheet.create({
-  card: { marginBottom: 9, padding: 0, backgroundColor: token.surface, borderWidth: 1, borderColor: token.borderSubtle, borderRadius: 13 },
+  card: { marginBottom: 9, padding: 0, backgroundColor: token.surface, borderWidth: 1, borderColor: token.borderSubtle, borderRadius: 12 },
   // Keep the rail inside the card's border box so rounded corners remain visible
   // without relying on overflow clipping (which is unsafe for dynamic cards).
-  statusRail: { position: "absolute", left: 1, top: 1, bottom: 1, width: 3, borderTopLeftRadius: 11, borderBottomLeftRadius: 11 },
+  statusRail: { position: "absolute", left: 1, top: 1, bottom: 1, width: 3, borderTopLeftRadius: 10, borderBottomLeftRadius: 10 },
   placeholderCard: { minHeight: 132, paddingHorizontal: 16, paddingVertical: 18, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9 },
   placeholderText: { color: token.textTertiary, fontSize: 12, fontWeight: "600" },
   mainRow: { paddingHorizontal: 12, paddingVertical: 14, flexDirection: "row", alignItems: "flex-start", gap: 11 },
@@ -196,7 +196,7 @@ const styles = StyleSheet.create({
   alertBox: { marginLeft: 61, marginRight: 12, marginBottom: 12, flexDirection: "row", alignItems: "flex-start", gap: 7 },
   alertCopy: { flex: 1 },
   alertText: { color: token.dangerStrong, fontSize: 11, lineHeight: 16 },
-  footer: { minHeight: 48, marginLeft: 61, marginRight: 12, paddingVertical: 10, borderTopWidth: 1, borderTopColor: token.borderSubtle, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 9 },
+  footer: { minHeight: 40, marginLeft: 61, marginRight: 12, paddingVertical: 9, borderTopWidth: 1, borderTopColor: token.borderSubtle, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 9 },
   kitDetails: { flex: 1, flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 10 },
   detailText: { color: token.textTertiary, fontSize: 10.5 },
   detailStrong: { color: token.textPrimary, fontWeight: "800" },

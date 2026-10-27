@@ -24,5 +24,5 @@ export function QuickActionsRow({ onScan }: Props) {
 }
 
 const styles = StyleSheet.create({
-  qrButton: { width: 52, height: 44, minHeight: 44, paddingHorizontal: 0, paddingVertical: 0, borderRadius: 12 },
+  qrButton: { width: 53, height: 52, minHeight: 52, paddingHorizontal: 0, paddingVertical: 0, borderRadius: 11 },
 });

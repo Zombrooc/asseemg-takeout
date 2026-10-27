@@ -12,7 +12,7 @@ import type {
 import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Alert, BackHandler } from "react-native";
+import { Alert, BackHandler, ScrollView } from "react-native";
 
 import {
 	OfflineQueueNotice,
@@ -671,6 +671,7 @@ export default function EventScreen() {
 					total={total}
 					synchronized={confirmed}
 					other={pending}
+					style={eventStyles.stats}
 				/>
 
 				<View style={eventStyles.searchArea}>
@@ -689,7 +690,14 @@ export default function EventScreen() {
 									onPress={() => setShowSyncQueue(true)}
 								/>
 
-								<View style={eventStyles.filters}>
+								<ScrollView
+									horizontal
+									style={eventStyles.filtersScroll}
+									showsHorizontalScrollIndicator={false}
+									contentContainerStyle={eventStyles.filters}
+									accessibilityRole="radiogroup"
+									accessibilityLabel="Filtrar participantes"
+								>
 									{PARTICIPANT_LIST_FILTERS.map((filter) => (
 										<Pressable
 											key={filter.key}
@@ -702,7 +710,7 @@ export default function EventScreen() {
 											<Text style={[eventStyles.filterText, listFilter === filter.key && eventStyles.filterTextActive]}>{filter.label}</Text>
 										</Pressable>
 									))}
-								</View>
+								</ScrollView>
 
 				<View style={eventStyles.participantHeading}>
 					<Text style={eventStyles.sectionTitle}>Participantes</Text>
@@ -765,11 +773,13 @@ export default function EventScreen() {
 }
 
 const eventStyles = StyleSheet.create({
+	// AppShell reserves space for its mobile navigation, so only the reference
+	// screen's visual inset belongs here; adding its 110px footer would double it.
 	page: { flex: 1, minHeight: 0, paddingHorizontal: 18, paddingTop: 20, paddingBottom: 18, maxWidth: 940, width: "100%", alignSelf: "center" },
 	listHeader: { backgroundColor: "#ffffff" },
-	back: { minHeight: 36, paddingVertical: 6, paddingRight: 8, flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start" },
+	back: { minHeight: 36, paddingVertical: 6, paddingRight: 8, marginBottom: 14, flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start" },
 	backText: { color: "#64707e", fontSize: 12, fontWeight: "700" },
-	heading: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 2 },
+	heading: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12 },
 	headingActions: { alignItems: "flex-end", gap: 12, paddingTop: 1 },
 	moreButton: { width: 40, height: 40, borderRadius: 11, borderWidth: 1, borderColor: "#e0e5ea", alignItems: "center", justifyContent: "center" },
 	headingCopy: { flex: 1, minWidth: 0 },
@@ -780,12 +790,14 @@ const eventStyles = StyleSheet.create({
 	liveDot: { width: 9, height: 9, borderRadius: 99, backgroundColor: "#13845c", marginTop: 9 },
 	offlineDot: { backgroundColor: "#96600e" },
 	offlineBanner: { marginTop: 13 },
+	stats: { marginTop: 21 },
 	searchArea: { marginTop: 22 },
-	searchRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+	searchRow: { flexDirection: "row", alignItems: "center", gap: 9 },
 	searchField: { flex: 1, minWidth: 0 },
 	searchHelp: { color: "#7d8793", fontSize: 11, marginTop: 8 },
-	filters: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 14 },
-	filterChip: { minHeight: 36, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: "#dce2e8", backgroundColor: "#ffffff", alignItems: "center", justifyContent: "center" },
+	filtersScroll: { marginHorizontal: -18, marginTop: 15 },
+	filters: { gap: 7, paddingHorizontal: 18, paddingBottom: 5 },
+	filterChip: { minHeight: 39, paddingHorizontal: 13, borderRadius: 999, borderWidth: 1, borderColor: "#dce2e8", backgroundColor: "#ffffff", alignItems: "center", justifyContent: "center" },
 	filterChipActive: { borderColor: "#c93647", backgroundColor: "#fff1f3" },
 	filterText: { color: "#64707e", fontSize: 11, fontWeight: "700" },
 	filterTextActive: { color: "#c93647" },

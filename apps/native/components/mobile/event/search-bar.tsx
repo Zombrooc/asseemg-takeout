@@ -1,6 +1,7 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Input } from "@/components/ui";
 import { Pressable, View } from "@/lib/primitives";
+import { StyleSheet } from "react-native";
 
 export function SearchBar({
   value,
@@ -22,7 +23,8 @@ export function SearchBar({
         onChangeText={onChange}
         autoCapitalize="none"
         autoCorrect={false}
-        className="min-h-[44px] w-full rounded-xl border border-border bg-card pr-9 pl-9 text-base text-foreground"
+        className="w-full border border-border bg-card pr-9 pl-9 text-base text-foreground"
+        style={styles.field}
       />
       {value.length > 0 ? (
         <Pressable
@@ -36,3 +38,7 @@ export function SearchBar({
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  field: { height: 52, minHeight: 52, borderRadius: 11 },
+});
