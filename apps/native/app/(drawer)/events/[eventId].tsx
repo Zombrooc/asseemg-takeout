@@ -307,7 +307,7 @@ export default function EventScreen() {
 		return listFilter === "all"
 			? searched
 			: searched.filter((key) => matchesParticipantListFilter(participantStore.get(key), listFilter));
-	}, [eventId, sourceType, searchQuery, participantIds, listFilter, participantCounts]);
+	}, [eventId, sourceType, searchQuery, participantIds, listFilter]);
 
 	const auditStatusByTicket = useMemo(() => {
 		const map = new Map<string, string>();

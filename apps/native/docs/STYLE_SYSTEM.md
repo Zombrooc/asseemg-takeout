@@ -4,7 +4,7 @@
 
 - Código de produto é TypeScript/TSX. Nunca deixe `.js` ou `.jsx` compilado ao lado de uma fonte `.ts`/`.tsx` em `app`, `components`, `contexts`, `lib`, `theme` ou `utils`.
 - `tsconfig.json` usa `noEmit`; use `pnpm --dir apps/native typecheck` para validar tipos. Arquivos JavaScript de configuração (`metro.config.js` e configurações Jest) são legítimos.
-- Metro usa a configuração padrão do Expo, envolvida uma vez por Reanimated e Uniwind. Não adicione `resolveRequest`, shim global de `react-native` nem reordene `sourceExts` para tentar mascarar duplicatas.
+- Metro usa a configuração padrão do Expo, envolvida uma vez por Reanimated e Uniwind. O wrapper do Uniwind instala internamente um `resolveRequest` para suportar `className`; não acrescente outro resolver, shim global de `react-native` nem reordene `sourceExts` para tentar mascarar duplicatas.
 
 ## Componentes e estilos
 

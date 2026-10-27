@@ -2,8 +2,8 @@
  * Anti-regression: Metro blockList must NOT block node_modules paths that contain "dist"
  * (e.g. abort-controller/dist/abort-controller). See docs/incidents/2025-02-23-metro-blocklist-dist-resolution.md
  */
-import path from "path";
-import { existsSync } from "fs";
+import path from "node:path";
+import { existsSync } from "node:fs";
 
 const metroConfigPath = path.resolve(__dirname, "../../metro.config.js");
 

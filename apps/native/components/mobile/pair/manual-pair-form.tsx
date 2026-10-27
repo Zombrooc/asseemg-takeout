@@ -26,7 +26,7 @@ export function ManualPairForm({
 }: Props) {
   return (
     <>
-      <Text className="text-foreground font-medium text-sm mb-1.5 leading-snug">
+      <Text className="mb-1.5 font-medium text-foreground text-sm leading-snug">
         URL do servidor
       </Text>
       <Input
@@ -36,9 +36,9 @@ export function ManualPairForm({
         autoCapitalize="none"
         autoCorrect={false}
         keyboardType="url"
-        className="mb-4 rounded-xl min-h-[48px] border border-border bg-card w-full text-base"
+        className="mb-4 min-h-[48px] w-full rounded-xl border border-border bg-card text-base"
       />
-      <Text className="text-foreground font-medium text-sm mb-1.5 leading-snug">
+      <Text className="mb-1.5 font-medium text-foreground text-sm leading-snug">
         Token de acesso
       </Text>
       <Input
@@ -47,9 +47,9 @@ export function ManualPairForm({
         onChangeText={onChangeToken}
         autoCapitalize="characters"
         autoCorrect={false}
-        className="mb-6 rounded-xl min-h-[48px] border border-border bg-card w-full text-base"
+        className="mb-6 min-h-[48px] w-full rounded-xl border border-border bg-card text-base"
       />
-      <Text className="text-foreground font-medium text-sm mb-1.5 leading-snug">
+      <Text className="mb-1.5 font-medium text-foreground text-sm leading-snug">
         Nome do operador
       </Text>
       <Input
@@ -57,14 +57,14 @@ export function ManualPairForm({
         value={operatorAlias}
         onChangeText={onChangeOperatorAlias}
         autoCorrect={false}
-        className="mb-6 rounded-xl min-h-[48px] border border-border bg-card w-full text-base"
+        className="mb-6 min-h-[48px] w-full rounded-xl border border-border bg-card text-base"
       />
       {error ? (
-        <Text className="text-danger text-sm mb-4 leading-snug">{error}</Text>
+        <Text className="mb-4 text-danger text-sm leading-snug">{error}</Text>
       ) : null}
       <Button
         testID="pair-submit-button"
-        className="px-4 py-3 rounded-xl min-h-[48px]"
+        className="min-h-[48px] rounded-xl px-4 py-3"
         onPress={onSubmit}
         isLoading={loading}
         isDisabled={loading}

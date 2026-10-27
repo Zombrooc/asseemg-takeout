@@ -21,8 +21,7 @@ export default function SettingsScreen() {
         </Text>
 
         {isPaired ? (
-          <>
-            <Card style={styles.connectionCard}>
+          <Card style={styles.connectionCard}>
               <Text style={{ color: "#1d232a", fontSize: 14, fontWeight: "800" }}>Conexão</Text>
               <View style={styles.connectionRow}>
                 <View style={styles.connectionContent}>
@@ -49,7 +48,6 @@ export default function SettingsScreen() {
                 Desparear dispositivo
               </Button>
             </Card>
-          </>
         ) : (
           <Text style={{ color: "#6b7280" }}>
             Não pareado. Use a tela inicial ou Parear para conectar ao desktop.

@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useMemo } from "react";
+import type React from "react";
+import { createContext, useContext, useMemo } from "react";
 import { useUniwind } from "uniwind";
 
 type AppThemeContextType = {
@@ -24,7 +25,7 @@ export const AppThemeProvider = ({ children }: { children: React.ReactNode }) =>
       isLight,
       isDark,
     }),
-    [theme, isLight, isDark],
+    [theme, isLight],
   );
 
   return <AppThemeContext.Provider value={value}>{children}</AppThemeContext.Provider>;

@@ -23,10 +23,10 @@ export function AuditListItem({ item }: { item: AuditEvent }) {
   return (
     <Card>
       <View className="flex-row items-center justify-between gap-2">
-        <Text className="text-foreground font-medium flex-1 min-w-0" numberOfLines={1} ellipsizeMode="tail">{title}</Text>
+        <Text className="min-w-0 flex-1 font-medium text-foreground" numberOfLines={1} ellipsizeMode="tail">{title}</Text>
         <Text className="text-muted-foreground text-xs">{statusLabel(item.status)}</Text>
       </View>
-      <Text className="text-muted-foreground text-xs mt-1">
+      <Text className="mt-1 text-muted-foreground text-xs">
         {item.created_at ? formatDateBR(item.created_at) : "—"}
       </Text>
     </Card>

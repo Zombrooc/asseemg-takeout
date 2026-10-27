@@ -62,7 +62,7 @@ export function createTakeoutClient(config: {
   async function authHeaders(): Promise<HeadersInit> {
     const token = await config.getAccessToken();
     const h: Record<string, string> = { "Content-Type": "application/json" };
-    if (token) h["Authorization"] = `Bearer ${token}`;
+    if (token) h.Authorization = `Bearer ${token}`;
     return h;
   }
 

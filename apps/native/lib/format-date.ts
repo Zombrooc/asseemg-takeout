@@ -53,7 +53,7 @@ export function parseDateOnlyParts(value: string | null | undefined): DateOnlyPa
     return isValidCalendarDate(parts) ? parts : null;
   }
 
-  const brazilian = /^(\d{1,2})[\\/.\-](\d{1,2})[\\/.\-](\d{4})$/.exec(trimmed);
+  const brazilian = /^(\d{1,2})[\\/.-](\d{1,2})[\\/.-](\d{4})$/.exec(trimmed);
   if (brazilian) {
     const parts = { year: Number(brazilian[3]), month: Number(brazilian[2]), day: Number(brazilian[1]) };
     return isValidCalendarDate(parts) ? parts : null;
@@ -90,7 +90,7 @@ export function parseDateValue(value: string | Date): Date | null {
   const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
   if (iso) return createCalendarDate(Number(iso[1]), Number(iso[2]), Number(iso[3]));
 
-  const brazilian = /^(\d{1,2})[\\/.\-](\d{1,2})[\\/.\-](\d{4})$/.exec(trimmed);
+  const brazilian = /^(\d{1,2})[\\/.-](\d{1,2})[\\/.-](\d{4})$/.exec(trimmed);
   if (brazilian) {
     return createCalendarDate(Number(brazilian[3]), Number(brazilian[2]), Number(brazilian[1]));
   }

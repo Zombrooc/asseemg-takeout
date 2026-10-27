@@ -39,7 +39,7 @@ export const DeliveryStats = memo(function DeliveryStats({
       {stats.map((stat, index) => (
         <View
           key={stat.key}
-          className="flex-1 min-w-0"
+          className="min-w-0 flex-1"
           style={[styles.cell, index < stats.length - 1 && styles.separator]}
         >
           <Text

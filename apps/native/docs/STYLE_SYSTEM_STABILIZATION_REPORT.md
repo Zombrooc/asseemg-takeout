@@ -7,7 +7,7 @@ Data: 2026-10-26. Escopo: `apps/native` no commit inicial `8ba06e2`.
 - O worktree estava limpo; nenhuma alteração local foi sobrescrita.
 - O lockfile confirma Expo 57, React Native 0.86.3, React 19.2.3, TypeScript 6.0.3, Uniwind 1.3.2, Reanimated 4.5.1 e FlashList 2.0.2. Tamagui não está instalado nem é importado pelo produto atual.
 - Não há pares `.ts/.js`, `.tsx/.js` ou `.tsx/.jsx` nos diretórios de fonte, nem diretórios ativos `mobile-native`, `mobile-tamagui` ou `ui-tamagui`. Os arquivos `.js` restantes são configurações legítimas.
-- A configuração Metro efetiva não substitui `react-native`, não instala `resolveRequest` e mantém as extensões padrão com `ts`, `tsx`, `mjs`, `js`, `jsx`, `json`, `cjs`, `scss`, `sass` e `css`. Assim, remover fontes JS concorrentes — e não alterar a precedência global — é a correção durável.
+- A configuração Metro efetiva mantém as extensões padrão com `ts`, `tsx`, `mjs`, `js`, `jsx`, `json`, `cjs`, `scss`, `sass` e `css`. `withUniwindConfig` instala internamente um `resolveRequest` para suportar `className`; o aplicativo não adiciona um segundo resolver nem substitui `react-native` por shim. Assim, remover fontes JS concorrentes — e não alterar a precedência global — é a correção durável.
 - O tema já era funcionalmente claro, mas `userInterfaceStyle: automatic` contradizia `Uniwind.setTheme("light")`. Essa inconsistência foi corrigida.
 
 ## Arquitetura final
@@ -26,7 +26,7 @@ Componentes preservados e ativos incluem `DeliveryStats` (reexportado como `Summ
 
 ## Hipóteses descartadas
 
-Não foi encontrada evidência de shim ativo, `resolveRequest` ativo, artefato JS sombreando uma fonte recente, nem de Tamagui participando da renderização. Consequentemente, nenhum shim foi removido e nenhuma migração visual ampla foi feita: ambos seriam mudanças sem causa ativa comprovada.
+Não foi encontrada evidência de shim local ativo, artefato JS sombreando uma fonte recente, nem de Tamagui participando da renderização. O `resolveRequest` efetivo é fornecido pelo Uniwind, não por configuração local. Consequentemente, nenhum shim foi removido e nenhuma migração visual ampla foi feita: ambos seriam mudanças sem causa ativa comprovada.
 
 ## Validação e limitações
 

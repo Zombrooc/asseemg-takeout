@@ -1,5 +1,5 @@
-import path from "path";
-import { existsSync, readFileSync } from "fs";
+import path from "node:path";
+import { existsSync, readFileSync } from "node:fs";
 import { getConfirmTakeoutModalLayout } from "@/components/mobile/audit/confirm-takeout-modal.layout";
 
 const modalFilePath = path.resolve(

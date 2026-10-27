@@ -9,7 +9,7 @@
  * Uniwind 1.3 publica essas entradas nativas sem declarações TypeScript; os
  * casts preservam a API oficial do React Native sem alterar o runtime Metro.
  */
-import {
+import type {
   ActivityIndicator as RNActivityIndicator,
   FlatList as RNFlatList,
   Modal as RNModal,

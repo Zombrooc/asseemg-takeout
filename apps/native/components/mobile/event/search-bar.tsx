@@ -13,7 +13,7 @@ export function SearchBar({
 }) {
   return (
     <View className="relative w-full">
-      <View className="absolute left-3 top-0 bottom-0 justify-center z-10 pointer-events-none">
+      <View className="pointer-events-none absolute top-0 bottom-0 left-3 z-10 justify-center">
         <Ionicons name="search" size={20} color="#64748b" />
       </View>
       <Input
@@ -22,12 +22,12 @@ export function SearchBar({
         onChangeText={onChange}
         autoCapitalize="none"
         autoCorrect={false}
-        className="pl-9 pr-9 rounded-xl min-h-[44px] border border-border bg-card w-full text-base text-foreground"
+        className="min-h-[44px] w-full rounded-xl border border-border bg-card pr-9 pl-9 text-base text-foreground"
       />
       {value.length > 0 ? (
         <Pressable
           onPress={() => onChange("")}
-          className="absolute right-3 top-0 bottom-0 justify-center z-10 p-1 active:opacity-70"
+          className="absolute top-0 right-3 bottom-0 z-10 justify-center p-1 active:opacity-70"
           accessibilityLabel="Limpar busca"
         >
           <Ionicons name="close-circle" size={20} color="#64748b" />

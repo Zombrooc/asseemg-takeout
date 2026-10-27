@@ -15,17 +15,17 @@ export function PairingMethodTabs({
   onChange: (method: PairingMethod) => void;
 }) {
   return (
-    <View className="flex-row gap-2 mb-4">
+    <View className="mb-4 flex-row gap-2">
       {TABS.map((tab) => {
         const isActive = method === tab.value;
         return (
           <Pressable
             key={tab.value}
             onPress={() => onChange(tab.value)}
-            className={`flex-1 items-center justify-center py-2.5 rounded-xl min-h-[44px] border ${
+            className={`min-h-[44px] flex-1 items-center justify-center rounded-xl border py-2.5 ${
               isActive
-                ? "bg-card border-border"
-                : "bg-muted/10 border-transparent"
+                ? "border-border bg-card"
+                : "border-transparent bg-muted/10"
             }`}
             style={
               isActive
@@ -40,7 +40,7 @@ export function PairingMethodTabs({
             }
           >
             <Text
-              className={`text-sm font-semibold leading-tight ${
+              className={`font-semibold text-sm leading-tight ${
                 isActive ? "text-accent" : "text-muted-foreground"
               }`}
             >

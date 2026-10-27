@@ -13,15 +13,15 @@ export function OfflineQueueNotice({
   if (!visible) return null;
 
   return (
-    <Banner className="mx-4 mt-2 px-3 py-2 rounded-xl border border-warning/30 bg-warning/10">
-      <Text className="text-foreground text-xs leading-relaxed font-semibold">
+    <Banner className="mx-4 mt-2 rounded-xl border border-warning/30 bg-warning/10 px-3 py-2">
+      <Text className="font-semibold text-foreground text-xs leading-relaxed">
         {count} registro(s) aguardando sincronização
       </Text>
-      <Text className="text-muted-foreground text-xs leading-relaxed mt-1">
+      <Text className="mt-1 text-muted-foreground text-xs leading-relaxed">
         Salvar localmente não significa confirmação no desktop.
       </Text>
       {onPress ? (
-        <Button variant="ghost" size="sm" className="self-end mt-1 px-1" onPress={onPress}>
+        <Button variant="ghost" size="sm" className="mt-1 self-end px-1" onPress={onPress}>
           Ver fila
         </Button>
       ) : null}

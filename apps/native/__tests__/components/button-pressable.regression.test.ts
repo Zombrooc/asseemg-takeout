@@ -56,10 +56,10 @@ describe("button pressable integration", () => {
     expect(nativePressableImports).toEqual(["components/ui/button.tsx"]);
   });
 
-  it("keeps the Metro resolver free of a global react-native shim", () => {
+  it("keeps Metro free of a local react-native shim", () => {
     const metro = readFileSync(path.resolve(__dirname, "../../metro.config.js"), "utf8");
 
     expect(metro).not.toContain("react-native-shim");
-    expect(metro).not.toContain("resolver.resolveRequest");
+    expect(metro).not.toMatch(/\.resolveRequest\s*=/);
   });
 });

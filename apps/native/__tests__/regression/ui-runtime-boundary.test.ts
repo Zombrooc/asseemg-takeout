@@ -58,14 +58,14 @@ describe("native UI runtime boundary", () => {
     expect(violations).toEqual([]);
   });
 
-  it("does not wrap official Uniwind primitives or restore a global Metro shim", () => {
+  it("does not wrap official Uniwind primitives or restore a local Metro shim", () => {
     const primitives = readFileSync(path.join(nativeRoot, "lib/primitives.ts"), "utf8");
     const metro = readFileSync(path.join(nativeRoot, "metro.config.js"), "utf8");
 
     expect(primitives).not.toContain("withUniwind(");
     expect(primitives.match(/uniwind\/components\//g)).toHaveLength(8);
     expect(metro).not.toContain("react-native-shim");
-    expect(metro).not.toContain("resolver.resolveRequest");
+    expect(metro).not.toMatch(/\.resolveRequest\s*=/);
   });
 
   it("keeps participant-backed virtualized rows visible while snapshots hydrate", () => {

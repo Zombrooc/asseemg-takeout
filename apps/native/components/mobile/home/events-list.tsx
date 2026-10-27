@@ -3,7 +3,7 @@ import { Spinner } from "heroui-native";
 
 import { EventCard } from "@/components/mobile/home/event-card";
 import { EmptyState } from "@/components/ui";
-import { Text, View } from "@/lib/primitives";
+import { View } from "@/lib/primitives";
 
 type Props = {
   isLoading: boolean;
@@ -16,7 +16,7 @@ type Props = {
 export function EventsList({ isLoading, events, onOpenEvent, onPair, isLive = true }: Props) {
   if (isLoading) {
     return (
-      <View className="py-12 items-center justify-center min-h-[160px]">
+      <View className="min-h-[160px] items-center justify-center py-12">
         <Spinner size="lg" />
       </View>
     );
@@ -37,7 +37,7 @@ export function EventsList({ isLoading, events, onOpenEvent, onPair, isLive = tr
   }
 
   return (
-    <View className="gap-3 flex-1">
+    <View className="flex-1 gap-3">
       {events.map((event) => (
         <EventCard key={event.eventId} event={event} onPress={onOpenEvent} isLive={isLive} />
       ))}

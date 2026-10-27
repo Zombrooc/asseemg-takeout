@@ -2,8 +2,8 @@
  * Contract tests: invariants that prevent the Metro resolution bug from recurring.
  * See docs/incidents/2025-02-23-metro-blocklist-dist-resolution.md
  */
-import path from "path";
-import { readFileSync, existsSync, readdirSync } from "fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import path from "node:path";
 
 const REPO_ROOT = path.resolve(__dirname, "../../../..");
 const NATIVE_ROOT = path.resolve(REPO_ROOT, "apps/native");
@@ -35,12 +35,20 @@ describe("metro-resolution contract (non-regression)", () => {
     expect(existsSync(PATCH_PATH)).toBe(false);
   });
 
-  it("contract 4: Metro does not globally replace react-native primitives", () => {
+  it("contract 4: the effective resolver is owned by Uniwind, not a local react-native shim", () => {
     const metroSource = readFileSync(METRO_CONFIG_PATH, "utf8");
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const config = require(METRO_CONFIG_PATH) as {
+      resolver?: { resolveRequest?: unknown };
+    };
 
     expect(existsSync(path.join(NATIVE_ROOT, "react-native-shim.js"))).toBe(false);
     expect(metroSource).not.toContain("react-native-shim");
-    expect(metroSource).not.toContain("resolver.resolveRequest");
+    expect(metroSource).toContain("withUniwindConfig");
+    // Uniwind installs this resolver internally to support className. The app
+    // must not add a second resolver assignment around it.
+    expect(metroSource).not.toMatch(/\.resolveRequest\s*=/);
+    expect(typeof config.resolver?.resolveRequest).toBe("function");
   });
 
   it("contract 5: application sources must not have compiled JavaScript duplicates", () => {

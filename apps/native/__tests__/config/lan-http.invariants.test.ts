@@ -3,8 +3,8 @@
  * Android API 28+ and iOS ATS block HTTP by default; removing this config causes "Network request failed".
  * See docs/incidents/2026-02-24-network-request-failed-lan.md
  */
-import path from "path";
-import { readFileSync, existsSync } from "fs";
+import path from "node:path";
+import { readFileSync, existsSync } from "node:fs";
 
 const appJsonPath = path.resolve(__dirname, "../../app.json");
 
@@ -25,12 +25,12 @@ describe("lan-http invariants", () => {
   it("app.json must have expo-build-properties plugin with android.usesCleartextTraffic true", () => {
     const app = loadAppJson();
     expect(app.expo?.plugins).toBeDefined();
-    const plugin = (app.expo!.plugins as unknown[]).find(
+    const plugin = (app.expo?.plugins as unknown[]).find(
       (p): p is [string, { android?: { usesCleartextTraffic?: boolean } }] =>
         Array.isArray(p) && p[0] === "expo-build-properties"
     );
     expect(plugin).toBeDefined();
-    expect(plugin![1]?.android?.usesCleartextTraffic).toBe(true);
+    expect(plugin?.[1]?.android?.usesCleartextTraffic).toBe(true);
   });
 
   it("app.json must have ios.infoPlist.NSAppTransportSecurity.NSAllowsArbitraryLoads true", () => {

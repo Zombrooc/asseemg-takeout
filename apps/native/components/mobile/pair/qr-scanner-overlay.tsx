@@ -8,8 +8,8 @@ export function QrScannerOverlay({ description, onCancel }: { description: strin
   const { scale } = useResponsiveScale();
 
   return (
-    <View className="absolute bottom-0 left-0 right-0 bg-black/70" style={{ padding: scale(16), paddingBottom: scale(16) + insets.bottom }}>
-      <Text className="text-white text-center text-sm mb-2">{description}</Text>
+    <View className="absolute right-0 bottom-0 left-0 bg-black/70" style={{ padding: scale(16), paddingBottom: scale(16) + insets.bottom }}>
+      <Text className="mb-2 text-center text-sm text-white">{description}</Text>
       <Button variant="bordered" onPress={onCancel}>Cancelar</Button>
     </View>
   );
