@@ -13,6 +13,11 @@ const MONTHS = [
   "dezembro",
 ];
 
+const MONTHS_SHORT_UPPER = [
+  "JAN", "FEV", "MAR", "ABR", "MAI", "JUN",
+  "JUL", "AGO", "SET", "OUT", "NOV", "DEZ",
+];
+
 function createCalendarDate(year: number, month: number, day: number): Date | null {
   const date = new Date(year, month - 1, day);
   return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day
@@ -68,6 +73,13 @@ export function formatDateOnlyBR(value: string | null | undefined): string {
   const parts = parseDateOnlyParts(value);
   if (!parts) return "—";
   return `${parts.day} de ${MONTHS[parts.month - 1]} de ${parts.year}`;
+}
+
+/** Formats an event date for compact card metadata, preserving its calendar day. */
+export function formatEventCardDate(value: string | null | undefined): string | null {
+  const parts = parseDateOnlyParts(value);
+  if (!parts) return null;
+  return `${parts.day}º ${MONTHS_SHORT_UPPER[parts.month - 1]} ${parts.year}`;
 }
 
 /** Parses date-only values without relying on the platform's locale parser. */

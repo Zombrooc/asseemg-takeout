@@ -15,8 +15,6 @@ import { AppThemeProvider } from "@/contexts/app-theme-context";
 import { TakeoutConnectionProvider } from "@/contexts/takeout-connection-context";
 import { TakeoutQueueProcessor } from "@/components/takeout/queue-processor";
 import { queryClient } from "@/utils/trpc";
-import { TamaguiProvider } from "tamagui";
-import { config as tamaguiConfig } from "../tamagui.config";
 
 export const unstable_settings = {
   initialRouteName: "(drawer)",
@@ -26,8 +24,7 @@ function StackLayout() {
   return (
     <Stack screenOptions={{}}>
       <Stack.Screen name="(drawer)" options={{ headerShown: false }} />
-      <Stack.Screen name="pair" options={{ title: "Parear" }} />
-      <Stack.Screen name="modal" options={{ title: "Modal", presentation: "modal" }} />
+      <Stack.Screen name="pair" options={{ headerShown: false }} />
     </Stack>
   );
 }
@@ -42,9 +39,7 @@ export default function Layout() {
               <TakeoutConnectionProvider>
                 <TakeoutQueueProcessor />
                 <HeroUINativeProvider>
-                  <TamaguiProvider config={tamaguiConfig} defaultTheme="light">
-                    <StackLayout />
-                  </TamaguiProvider>
+                  <StackLayout />
                 </HeroUINativeProvider>
               </TakeoutConnectionProvider>
             </AppThemeProvider>

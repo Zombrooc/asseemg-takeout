@@ -1,5 +1,3 @@
-import { Separator, type SeparatorProps } from "heroui-native";
-
-export function Divider(props: SeparatorProps) {
-  return <Separator {...props} />;
-}
+import { View } from "@/lib/primitives";
+import type { ViewProps } from "react-native";
+export function Divider({ className, style, ...props }: ViewProps & { className?: string }) { return <View {...props} className={`h-px bg-border ${className ?? ""}`} style={style} />; }

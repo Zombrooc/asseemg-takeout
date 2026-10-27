@@ -1,6 +1,6 @@
 import { Link, Stack } from "expo-router";
 import { Text, View } from "react-native";
-import { Button, Card, ScreenContainer } from "@/components/ui-tamagui";
+import { Button, Card, ScreenContainer } from "@/components/ui";
 
 export default function NotFoundScreen() {
   return (

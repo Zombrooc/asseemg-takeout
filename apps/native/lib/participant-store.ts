@@ -162,8 +162,16 @@ class ParticipantStore {
       for (const value of exactValues(participant)) exact.set(value, key);
       const previous = this.entities.get(key);
       const alerts = alertsByParticipantId[participant.id] ?? EMPTY_ALERTS;
-      const authoritativeCheckin = participant.checkinDone;
-      const participantUnchanged = previous != null && structurallyEqual(previous.participant, participant);
+      // A periodic HTTP snapshot can be older than a local ACK. Preserve that
+      // confirmed state until the ordered realtime stream explicitly changes
+      // it (for example, a check-in undo).
+      const authoritativeCheckin = participant.checkinDone || (
+        previous?.authoritativeCheckin === true && previous.syncStatus === "acknowledged"
+      );
+      const nextParticipant = authoritativeCheckin === participant.checkinDone
+        ? participant
+        : ({ ...participant, checkinDone: authoritativeCheckin } as TakeoutParticipant);
+      const participantUnchanged = previous != null && structurallyEqual(previous.participant, nextParticipant);
       const alertsUnchanged = previous != null && structurallyEqual(previous.alerts, alerts);
       if (
         participantUnchanged &&
@@ -175,7 +183,7 @@ class ParticipantStore {
         eventId,
         sourceType,
         entityId: getTakeoutEntityId(participant, sourceType),
-        participant: participantUnchanged && previous ? previous.participant : participant,
+        participant: participantUnchanged && previous ? previous.participant : nextParticipant,
         authoritativeCheckin,
         syncStatus: previous?.syncStatus ?? "idle",
         operationId: previous?.operationId ?? null,
@@ -295,11 +303,11 @@ class ParticipantStore {
     const participant = previous.participant.checkinDone === done
       ? previous.participant
       : ({ ...previous.participant, checkinDone: done } as TakeoutParticipant);
-    const next = {
+    const next: ParticipantEntitySnapshot = {
       ...previous,
       participant,
       authoritativeCheckin: done,
-      syncStatus: done ? "acknowledged" : previous.syncStatus,
+      syncStatus: done ? "acknowledged" : "idle",
       lastSeq: Math.max(previous.lastSeq, seq),
     };
     this.entities.set(key, next);

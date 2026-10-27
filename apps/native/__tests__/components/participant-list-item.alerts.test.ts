@@ -1,14 +1,11 @@
-import path from "path";
-import { existsSync, readFileSync } from "fs";
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
 
-const tamaguiItemPath = path.resolve(
+const canonicalItemPath = path.resolve(
   __dirname,
-  "../../components/mobile-tamagui/participant-list-item.tsx"
+  "../../components/mobile/participant-list-item.tsx"
 );
-const herouiItemPath = path.resolve(
-  __dirname,
-  "../../components/takeout/participant-list-item.tsx"
-);
+const interpolationStart = "$" + "{";
 
 function loadSource(filePath: string): string {
   expect(existsSync(filePath)).toBe(true);
@@ -16,31 +13,63 @@ function loadSource(filePath: string): string {
 }
 
 describe("participant list item alerts", () => {
-  it("keeps alert prop and inline message rendering in tamagui variant", () => {
-    const source = loadSource(tamaguiItemPath);
+  it("keeps alert prop and inline message rendering in the canonical row", () => {
+    const source = loadSource(canonicalItemPath);
 
     expect(source).toContain("alerts?: ParticipantAlert[];");
-    expect(source).toContain("testID={`participant-alert-icon-${id}`}");
-    expect(source).toContain("{alert.message}");
-  });
-
-  it("keeps alert prop and inline message rendering in heroui variant", () => {
-    const source = loadSource(herouiItemPath);
-
-    expect(source).toContain("alerts?: ParticipantAlert[];");
-    expect(source).toContain("testID={`participant-alert-icon-${id}`}");
+    expect(source).toContain(`testID={\`participant-alert-icon-${interpolationStart}id}\`}`);
     expect(source).toContain("{alert.message}");
   });
 
   it("keeps the confirmed participant action available for viewing", () => {
-    const sources = [
-      loadSource(tamaguiItemPath),
-      loadSource(herouiItemPath),
-    ];
+    const source = loadSource(canonicalItemPath);
 
-    for (const source of sources) {
-      expect(source).toContain("{state.primaryActionLabel}");
-      expect(source).toMatch(/onPress=\{\(\) => onPrimaryAction\((?:entityKey|id)\)\}/);
-    }
+    expect(source).toContain("accessibilityLabel={state.primaryActionLabel}");
+    expect(source).toContain("onPress={() => onPrimaryAction(entityKey)}");
+  });
+
+  it("keeps the rendered row legible without relying on the active theme", () => {
+    const source = loadSource(canonicalItemPath);
+
+    expect(source).not.toContain("<Card");
+    expect(source).toContain('semanticLightTokens as token');
+    expect(source).toContain("backgroundColor: token.surface");
+    expect(source).toContain('borderWidth: 1');
+    expect(source).toContain("color: token.textPrimary");
+    expect(source).toContain("color: token.textTertiary");
+  });
+
+  it("keeps the reference card hierarchy for kit details", () => {
+    const source = loadSource(canonicalItemPath);
+
+    expect(source).toContain("bibNumber?: number | null;");
+    expect(source).toContain("shirtSize?: string | null;");
+    expect(source).toContain(`Peito #${interpolationStart}bibNumber}`);
+    expect(source).toContain("Camiseta");
+    expect(source).toContain("styles.kitDetails");
+    expect(source).toContain('state.statusLabel ?? "Aguardando"');
+  });
+
+  it("does not leave virtualized rows visually empty while an entity hydrates", () => {
+    const screenPath = path.resolve(
+      __dirname,
+      "../../app/(drawer)/events/[eventId].tsx",
+    );
+    const screenSource = loadSource(screenPath);
+    const source = loadSource(canonicalItemPath);
+
+    expect(source).toContain("ParticipantListItemPlaceholder");
+    expect(screenSource).toMatch(
+      /if \(!snapshot\) \{[\s\S]*?return <ParticipantListItemPlaceholder \/>;[\s\S]*?\}/,
+    );
+    expect(screenSource).not.toContain("if (!snapshot) return null;");
+    expect(source).toContain('testID="participant-list-item-placeholder"');
+    expect(source).toContain("Carregando participante");
+
+    const historySource = loadSource(
+      path.resolve(__dirname, "../../components/mobile/audit/history-participant-item.tsx"),
+    );
+    expect(historySource).not.toContain("if (!snapshot) return null;");
+    expect(historySource).toContain('testID="history-participant-placeholder"');
   });
 });

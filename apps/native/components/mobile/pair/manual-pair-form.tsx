@@ -4,8 +4,10 @@ import { Text } from "@/lib/primitives";
 type Props = {
   baseUrl: string;
   pairingToken: string;
+  operatorAlias: string;
   onChangeBaseUrl: (value: string) => void;
   onChangeToken: (value: string) => void;
+  onChangeOperatorAlias: (value: string) => void;
   onSubmit: () => void;
   loading: boolean;
   error: string | null;
@@ -14,8 +16,10 @@ type Props = {
 export function ManualPairForm({
   baseUrl,
   pairingToken,
+  operatorAlias,
   onChangeBaseUrl,
   onChangeToken,
+  onChangeOperatorAlias,
   onSubmit,
   loading,
   error,
@@ -42,6 +46,16 @@ export function ManualPairForm({
         value={pairingToken}
         onChangeText={onChangeToken}
         autoCapitalize="characters"
+        autoCorrect={false}
+        className="mb-6 rounded-xl min-h-[48px] border border-border bg-card w-full text-base"
+      />
+      <Text className="text-foreground font-medium text-sm mb-1.5 leading-snug">
+        Nome do operador
+      </Text>
+      <Input
+        placeholder="Ex: Posto 1 - Ana"
+        value={operatorAlias}
+        onChangeText={onChangeOperatorAlias}
         autoCorrect={false}
         className="mb-6 rounded-xl min-h-[48px] border border-border bg-card w-full text-base"
       />

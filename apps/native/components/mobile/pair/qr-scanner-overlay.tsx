@@ -10,7 +10,7 @@ export function QrScannerOverlay({ description, onCancel }: { description: strin
   return (
     <View className="absolute bottom-0 left-0 right-0 bg-black/70" style={{ padding: scale(16), paddingBottom: scale(16) + insets.bottom }}>
       <Text className="text-white text-center text-sm mb-2">{description}</Text>
-      <Button variant="bordered" className="px-4 py-3" onPress={onCancel}>Cancelar</Button>
+      <Button variant="bordered" onPress={onCancel}>Cancelar</Button>
     </View>
   );
 }

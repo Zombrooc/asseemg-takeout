@@ -6,6 +6,7 @@ type MetricName =
   | "operation_ack_ms"
   | "realtime_event_ms"
   | "participant_render"
+  | "participant_missing_snapshot"
   | "list_ids_update"
   | "outbox_size"
   | "operation_retry"

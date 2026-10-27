@@ -1,4 +1,4 @@
-import { Button, Card, Input } from "@/components/ui-tamagui";
+import { Button, Card, Input } from "@/components/ui";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTakeoutConnection } from "@/contexts/takeout-connection-context";
 import { formatDateOnlyBR, parseDateOnlyParts } from "@/lib/format-date";
@@ -23,13 +23,17 @@ import {
 import { useEffect, useRef, useState } from "react";
 import {
   KeyboardAvoidingView,
+  Keyboard,
   Modal,
   Platform,
-  Pressable,
   ScrollView,
+  useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Text, XStack, YStack, useTheme } from "tamagui";
+import { Text, XStack, YStack } from "@/components/ui/stack";
+import { semanticLightTokens } from "@/theme/tokens";
+import { getConfirmTakeoutModalLayout } from "@/components/mobile/audit/confirm-takeout-modal.layout";
+import { Pressable } from "@/lib/primitives";
 
 const LOCK_RENEW_INTERVAL_MS = 15_000;
 
@@ -102,14 +106,16 @@ export function ConfirmTakeoutModal({
   onQueuedOffline,
 }: Props) {
   const insets = useSafeAreaInsets();
-  const theme = useTheme();
-  const closeIconColor = theme.foreground.get();
+  const { width, height } = useWindowDimensions();
+  const isTablet = width >= 700;
+  const closeIconColor = semanticLightTokens.foreground;
   const { api, deviceId, isReachable } = useTakeoutConnection();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isProxyTakeout, setIsProxyTakeout] = useState(false);
   const [retiranteNome, setRetiranteNome] = useState("");
   const [retiranteCpf, setRetiranteCpf] = useState("");
+  const [keyboardState, setKeyboardState] = useState({ height: 0, visible: false });
   const [lockState, setLockState] = useState<"heldByMe" | "heldByOther" | null>(null);
   const renewIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const submittingRef = useRef(false);
@@ -124,6 +130,21 @@ export function ConfirmTakeoutModal({
     setRetiranteNome("");
     setRetiranteCpf("");
   }, [visible, participantId]);
+
+  useEffect(() => {
+    const showEvent = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
+    const hideEvent = Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
+    const showSubscription = Keyboard.addListener(showEvent, (event) => {
+      setKeyboardState({ height: event.endCoordinates.height, visible: true });
+    });
+    const hideSubscription = Keyboard.addListener(hideEvent, () => {
+      setKeyboardState({ height: 0, visible: false });
+    });
+    return () => {
+      showSubscription.remove();
+      hideSubscription.remove();
+    };
+  }, []);
 
   useEffect(() => {
     if (readOnly || !visible || !participantId || !api || !deviceId) {
@@ -273,6 +294,12 @@ export function ConfirmTakeoutModal({
       : lockState === "heldByMe"
         ? "CHECK-IN PENDENTE"
         : "VALIDANDO ATENDIMENTO";
+  const modalLayout = getConfirmTakeoutModalLayout({
+    windowHeight: height,
+    keyboardHeight: keyboardState.height,
+    isKeyboardVisible: keyboardState.visible,
+    insets,
+  });
 
   return (
     <Modal
@@ -285,29 +312,49 @@ export function ConfirmTakeoutModal({
         style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
-        <YStack flex={1} backgroundColor="$background">
+        <YStack
+          flex={1}
+          backgroundColor="$background"
+          style={{
+            alignItems: "center",
+            justifyContent: isTablet ? modalLayout.justifyContent : "flex-start",
+            paddingTop: isTablet ? modalLayout.paddingTop : 0,
+            paddingBottom: isTablet ? modalLayout.paddingBottom : 0,
+            paddingHorizontal: isTablet ? 24 : 0,
+            backgroundColor: "transparent",
+          }}
+        >
           <Pressable
             accessibilityLabel="Fechar conferência"
             onPress={handleClose}
             style={{
               ...({ position: "absolute", inset: 0 } as const),
-              backgroundColor: "rgba(0,0,0,0.5)",
+              backgroundColor: "rgba(27,34,42,0.4)",
             }}
           />
 
           <YStack
-            flex={1}
-            backgroundColor="$background"
+            flex={isTablet ? undefined : 1}
+            backgroundColor="#ffffff"
             accessibilityViewIsModal
-            style={{ width: "100%", maxWidth: 640, alignSelf: "center" }}
+            style={{
+              width: "100%",
+              maxWidth: 650,
+              height: isTablet ? Math.min(740, modalLayout.cardMaxHeight) : "100%",
+              maxHeight: isTablet ? Math.min(740, modalLayout.cardMaxHeight) : "100%",
+              alignSelf: "center",
+              borderRadius: isTablet ? 17 : 0,
+              borderWidth: isTablet ? 1 : 0,
+              borderColor: "#e0e3e7",
+            }}
           >
             <YStack
               borderBottomWidth={1}
               borderColor="$border"
-              backgroundColor="$background"
+              backgroundColor="#ffffff"
               style={{ paddingTop: insets.top }}
             >
-              <XStack gap="$2" style={{ paddingHorizontal: 12, paddingVertical: 8, alignItems: "flex-start" }}>
+              <XStack gap="$2" style={{ paddingHorizontal: 18, paddingVertical: 12, alignItems: "flex-start" }}>
                 <Pressable
                   testID="takeout-confirm-modal-close"
                   accessibilityRole="button"
@@ -321,6 +368,10 @@ export function ConfirmTakeoutModal({
                     minHeight: 44,
                     alignItems: "center",
                     justifyContent: "center",
+                    borderWidth: 1,
+                    borderColor: semanticLightTokens.border,
+                    borderRadius: 10,
+                    backgroundColor: "#ffffff",
                     opacity: loading ? 0.5 : pressed ? 0.7 : 1,
                   })}
                 >
@@ -330,18 +381,20 @@ export function ConfirmTakeoutModal({
                   <Text
                     accessibilityRole="header"
                     accessibilityHint={readOnly ? "Dados do participante" : "Confirmar check-in"}
-                    fontSize={23}
+                    fontSize={21}
+                    lineHeight={25}
+                    style={{ marginTop: 2 }}
                     fontWeight="800"
                     color="$foreground"
                   >
-                    Conferência do kit
+                    {readOnly ? "Kit entregue" : "Conferência do kit"}
                   </Text>
-                  <Text color="$textSecondary" fontSize={14}>
-                    Confira antes de entregar ao participante
+                  <Text color="$textSecondary" fontSize={11} style={{ marginTop: 7 }}>
+                    {readOnly ? "Confira os dados desta retirada." : "Confira os dados antes de entregar o kit."}
                   </Text>
                 </YStack>
               </XStack>
-              <XStack gap="$2" style={{ paddingHorizontal: 16, paddingBottom: 12, alignItems: "center" }}>
+              <XStack gap="$2" style={{ paddingHorizontal: 18, paddingTop: 13, paddingBottom: 13, alignItems: "center", flexWrap: "wrap" }}>
                 <StatusChip label={serviceLabel} tone={isLockedByOther ? "warning" : "neutral"} />
                 <StatusChip label={statusLabel} tone={readOnly ? "success" : isLockedByOther ? "danger" : "accent"} />
               </XStack>
@@ -351,17 +404,17 @@ export function ConfirmTakeoutModal({
               style={{ flex: 1 }}
               keyboardShouldPersistTaps="handled"
               keyboardDismissMode="on-drag"
-              contentContainerStyle={{ padding: 16, paddingBottom: 24, gap: 20 }}
+              contentContainerStyle={{ padding: 18, paddingBottom: 24, gap: 20 }}
             >
               {alerts.length > 0 ? (
                 <YStack
                   testID="takeout-confirm-modal-alerts"
                   gap="$2"
                   borderWidth={1}
-                  borderColor="$danger"
-                  backgroundColor="$card"
+                  borderColor="#f0cbd1"
+                  backgroundColor="#fff5f6"
                   accessibilityRole="alert"
-                  style={{ padding: 12, borderRadius: 16 }}
+                  style={{ padding: 12, borderRadius: 11 }}
                 >
                   <Text color="$danger" fontSize={14} fontWeight="700">
                     Alertas para este participante
@@ -379,19 +432,19 @@ export function ConfirmTakeoutModal({
               ) : null}
 
               <Card
-                backgroundColor="$card"
+                backgroundColor="#fafafb"
                 borderColor="$border"
                 testID="takeout-confirm-modal-participant"
-                style={{ padding: 16, borderRadius: 20 }}
+                    style={{ padding: 16, borderRadius: 12 }}
               >
-                <Text color="$textSecondary" fontSize={12} fontWeight="700">
-                  Nome do participante
+                <Text color="$textSecondary" fontSize={10} fontWeight="700" style={{ letterSpacing: 1, textTransform: "uppercase" }}>
+                  Participante
                 </Text>
                 <Text
                   selectable
                   color="$foreground"
-                  fontSize={24}
-                  lineHeight={29}
+                  fontSize={23}
+                  lineHeight={28}
                   fontWeight="800"
                   style={{ marginTop: 4 }}
                 >
@@ -408,138 +461,148 @@ export function ConfirmTakeoutModal({
               </Card>
 
               <YStack gap="$3">
-                <SectionTitle>Conferir no kit físico</SectionTitle>
+                <XStack style={{ alignItems: "center", justifyContent: "space-between" }}>
+                  <SectionTitle>Dados do kit</SectionTitle>
+                  <Text color="$textSecondary" fontSize={11}>
+                    Conferir fisicamente
+                  </Text>
+                </XStack>
                   <XStack
                     testID="takeout-confirm-modal-kit-cards"
                     gap="$2"
-                  style={{ alignItems: "stretch" }}
+                    style={{ width: "100%", alignItems: "stretch", flexWrap: "wrap" }}
                 >
-                  <KitCard label="Ingresso" value={ticketType} />
-                  <KitCard label="Tamanho da camisa" value={shirtSize} />
-                  <KitCard label="Número de peito" value={bibNumber} />
+                  <KitCard label="Número de peito" value={bibNumber} hero={!isTablet} tablet={isTablet} />
+                      <KitCard label="Modalidade" value={ticketType} tablet={isTablet} />
+                      <KitCard label="Tamanho da camisa" value={shirtSize} tablet={isTablet} />
                 </XStack>
               </YStack>
 
-              <YStack gap="$3">
-                <SectionTitle>Dados do participante</SectionTitle>
-                <YStack borderWidth={1} borderColor="$border" overflow="hidden" backgroundColor="$card" style={{ borderRadius: 16 }}>
+              <YStack borderWidth={1} borderColor="$border" backgroundColor="$card" style={{ borderRadius: 11 }}>
+                <Text color="$foreground" fontSize={13} fontWeight="700" style={{ paddingHorizontal: 14, paddingTop: 14 }}>
+                  Dados do participante
+                </Text>
+                <YStack style={{ paddingTop: 4 }}>
                   <Row label="Data de nascimento" value={formatBirthDate(birthDate)} />
                   <Row label="Idade" value={ageFromBirthDate(birthDate)} />
                   <Row label="Equipe" value={team} isLast={!current} />
-                  {current ? <Row label="Identificação do ingresso" value={ticketIdentifier} isLast /> : null}
+                  {current ? <Row label="Identificação do ingresso" value={ticketIdentifier} isLast={!current?.customFormResponses?.length} /> : null}
+                  {current?.customFormResponses?.map((r: CustomFormResponseItem, i: number) => (
+                    <Row
+                      key={`${r.name}-${i}`}
+                      label={r.label || r.name}
+                      value={formatResponseValue(r.response)}
+                      isLast={i === (current.customFormResponses?.length ?? 0) - 1}
+                    />
+                  ))}
                 </YStack>
               </YStack>
 
-              {current?.customFormResponses && current.customFormResponses.length > 0 ? (
-                <YStack gap="$3">
-                  <SectionTitle>Dados adicionais</SectionTitle>
-                  <YStack borderWidth={1} borderColor="$border" overflow="hidden" backgroundColor="$card" style={{ borderRadius: 16 }}>
-                    {current.customFormResponses.map((r: CustomFormResponseItem, i: number) => (
-                      <Row
-                        key={`${r.name}-${i}`}
-                        label={r.label || r.name}
-                        value={formatResponseValue(r.response)}
-                        isLast={i === (current.customFormResponses?.length ?? 0) - 1}
-                      />
-                    ))}
-                  </YStack>
-                </YStack>
-              ) : null}
-
               <YStack gap="$3">
-                <SectionTitle>Retirante</SectionTitle>
-                <Card gap="$3" backgroundColor="$card" borderColor="$border" style={{ padding: 16 }}>
-                  {readOnly ? (
-                    <Text color="$textSecondary" fontSize={14}>
+                <SectionTitle>Quem está retirando?</SectionTitle>
+                {readOnly ? (
+                  <YStack borderWidth={1} borderColor="$border" backgroundColor="$card" style={{ padding: 14, borderRadius: 11 }}>
+                    <Text color="$textSecondary" fontSize={14} lineHeight={21}>
                       A retirada já foi confirmada. Consulte o histórico de auditoria para os dados do retirante.
                     </Text>
-                  ) : (
-                    <>
-                      <XStack gap="$3" style={{ justifyContent: "space-between", alignItems: "center" }}>
-                        <Text color="$textSecondary" fontSize={14} fontWeight="700" flex={1}>
-                          Retirada por terceiro
-                        </Text>
-                        <Text color={isProxyTakeout ? "$warning" : "$foreground"} fontSize={15} fontWeight="800">
-                          {isProxyTakeout ? "Sim" : "Não"}
-                        </Text>
-                      </XStack>
-                      <XStack gap="$2" accessibilityRole="radiogroup" accessibilityLabel="Quem está retirando o kit?">
-                        <Button
-                          testID="takeout-confirm-modal-own-toggle"
-                          flex={1}
-                          style={{ minHeight: 48 }}
-                          variant={!isProxyTakeout ? "primary" : "outline"}
-                          accessibilityRole="radio"
-                          accessibilityState={{ selected: !isProxyTakeout, disabled: loading }}
-                          onPress={() => setIsProxyTakeout(false)}
-                          isDisabled={loading}
-                        >
+                  </YStack>
+                ) : (
+                  <>
+                    <XStack gap="$2" accessibilityRole="radiogroup" accessibilityLabel="Quem está retirando o kit?">
+                      <Button
+                        testID="takeout-confirm-modal-own-toggle"
+                        flex={1}
+                        variant="outline"
+                        style={{
+                          minHeight: 49,
+                          backgroundColor: !isProxyTakeout ? "#fff4f5" : "#ffffff",
+                          borderColor: !isProxyTakeout ? "#db818c" : semanticLightTokens.border,
+                        }}
+                        accessibilityRole="radio"
+                        accessibilityState={{ selected: !isProxyTakeout, disabled: loading }}
+                        onPress={() => setIsProxyTakeout(false)}
+                        isDisabled={loading}
+                      >
+                        <Ionicons
+                          name={!isProxyTakeout ? "radio-button-on" : "radio-button-off"}
+                          size={19}
+                          color={!isProxyTakeout ? semanticLightTokens.accent : semanticLightTokens.textSecondary}
+                        />
+                        <Text color={!isProxyTakeout ? "$accent" : "$textSecondary"} fontSize={13} fontWeight="700">
                           Próprio atleta
-                        </Button>
-                        <Button
-                          testID="takeout-confirm-modal-proxy-toggle"
-                          flex={1}
-                          style={{ minHeight: 48 }}
-                          variant={isProxyTakeout ? "primary" : "outline"}
-                          accessibilityRole="radio"
-                          accessibilityState={{ selected: isProxyTakeout, disabled: loading }}
-                          onPress={() => setIsProxyTakeout(true)}
-                          isDisabled={loading}
-                        >
+                        </Text>
+                      </Button>
+                      <Button
+                        testID="takeout-confirm-modal-proxy-toggle"
+                        flex={1}
+                        variant="outline"
+                        style={{
+                          minHeight: 49,
+                          backgroundColor: isProxyTakeout ? "#fff4f5" : "#ffffff",
+                          borderColor: isProxyTakeout ? "#db818c" : semanticLightTokens.border,
+                        }}
+                        accessibilityRole="radio"
+                        accessibilityState={{ selected: isProxyTakeout, disabled: loading }}
+                        onPress={() => setIsProxyTakeout(true)}
+                        isDisabled={loading}
+                      >
+                        <Ionicons
+                          name={isProxyTakeout ? "radio-button-on" : "radio-button-off"}
+                          size={19}
+                          color={isProxyTakeout ? semanticLightTokens.accent : semanticLightTokens.textSecondary}
+                        />
+                        <Text color={isProxyTakeout ? "$accent" : "$textSecondary"} fontSize={13} fontWeight="700">
                           Outra pessoa
-                        </Button>
-                      </XStack>
-                      <Text color="$textSecondary" fontSize={13}>
-                        {isProxyTakeout ? "Retirante: uma terceira pessoa." : "Retirante: o próprio atleta."}
-                      </Text>
-                      {!readOnly ? (
-                        isProxyTakeout ? (
-                          <YStack gap="$2">
-                            <Text color="$textSecondary" fontSize={13} fontWeight="700">
-                              Nome completo do retirante *
-                            </Text>
-                            <Input
-                              testID="takeout-confirm-modal-retirante-nome"
-                              accessibilityLabel="Nome completo do retirante"
-                              value={retiranteNome}
-                              onChangeText={setRetiranteNome}
-                              placeholder="Nome de quem está retirando"
-                              autoCapitalize="words"
-                              editable={!loading}
-                            />
-                            <Text color="$textSecondary" fontSize={13} fontWeight="700">
-                              CPF do retirante (opcional)
-                            </Text>
-                            <Input
-                              testID="takeout-confirm-modal-retirante-cpf"
-                              accessibilityLabel="CPF do retirante"
-                              value={retiranteCpf}
-                              onChangeText={setRetiranteCpf}
-                              placeholder="000.000.000-00"
-                              keyboardType="number-pad"
-                              editable={!loading}
-                            />
-                            {!isRetiranteNomeValid ? (
-                              <Text color="$danger" fontSize={12} accessibilityRole="alert">
-                                Nome do retirante e obrigatorio.
-                              </Text>
-                            ) : null}
-                          </YStack>
-                        ) : null
-                      ) : null}
-                    </>
-                  )}
-                </Card>
+                        </Text>
+                      </Button>
+                    </XStack>
+                    {isProxyTakeout ? (
+                      <YStack gap="$2">
+                        <Text color="$foreground" fontSize={12} fontWeight="700">
+                          Nome completo do retirante *
+                        </Text>
+                        <Input
+                          testID="takeout-confirm-modal-retirante-nome"
+                          accessibilityLabel="Nome completo do retirante"
+                          value={retiranteNome}
+                          onChangeText={setRetiranteNome}
+                          placeholder="Nome de quem está retirando"
+                          autoCapitalize="words"
+                          editable={!loading}
+                          style={{ minHeight: 49, borderRadius: 10 }}
+                        />
+                        <Text color="$foreground" fontSize={12} fontWeight="700">
+                          CPF do retirante (opcional)
+                        </Text>
+                        <Input
+                          testID="takeout-confirm-modal-retirante-cpf"
+                          accessibilityLabel="CPF do retirante"
+                          value={retiranteCpf}
+                          onChangeText={setRetiranteCpf}
+                          placeholder="000.000.000-00"
+                          keyboardType="number-pad"
+                          editable={!loading}
+                          style={{ minHeight: 49, borderRadius: 10 }}
+                        />
+                        {!isRetiranteNomeValid ? (
+                          <Text color="$danger" fontSize={12} accessibilityRole="alert">
+                            Nome do retirante é obrigatório.
+                          </Text>
+                        ) : null}
+                      </YStack>
+                    ) : null}
+                  </>
+                )}
               </YStack>
             </ScrollView>
 
             <YStack
               borderTopWidth={1}
               borderColor="$border"
-              backgroundColor="$background"
+              backgroundColor="#ffffff"
               gap="$2"
               style={{
-                paddingHorizontal: 16,
+                    paddingHorizontal: 18,
                 paddingTop: 12,
                 paddingBottom: Math.max(insets.bottom, 12),
               }}
@@ -549,28 +612,39 @@ export function ConfirmTakeoutModal({
                   {error}
                 </Text>
               ) : null}
+              {!readOnly ? (
+                <Text color="$textSecondary" fontSize={11} lineHeight={17} style={{ marginBottom: 1 }}>
+                  O registro será salvo no dispositivo e sincronizado quando possível.
+                </Text>
+              ) : null}
               <XStack gap="$2">
                 <Button
                   testID="takeout-confirm-modal-cancel"
-                  flex={readOnly ? 1 : 0.38}
-                  style={{ minHeight: 52 }}
+                  flex={readOnly ? 1 : undefined}
+                  style={{ minHeight: 53, width: readOnly ? undefined : 89, backgroundColor: "#ffffff", borderColor: semanticLightTokens.border }}
                   variant="bordered"
                   onPress={handleClose}
                   isDisabled={loading}
                 >
-                  Cancelar
+                  {readOnly ? "Fechar" : "Cancelar"}
                 </Button>
                 {!readOnly ? (
                   <Button
                     testID="takeout-confirm-modal-confirm"
                     flex={1}
-                    style={{ minHeight: 52 }}
+                    variant="primary"
+                    style={{
+                      minHeight: 53,
+                      backgroundColor: semanticLightTokens.accent,
+                      borderColor: semanticLightTokens.accent,
+                    }}
                     onPress={handleConfirm}
                     isLoading={loading}
                     isDisabled={loading || !canConfirm}
                     accessibilityLabel="Confirmar check-in"
                   >
-                    Confirmar check-in
+                    <Ionicons name="checkmark" size={19} color={semanticLightTokens.accentForeground} />
+                    Registrar entrega
                   </Button>
                 ) : null}
               </XStack>
@@ -584,42 +658,48 @@ export function ConfirmTakeoutModal({
 
 function SectionTitle({ children }: { children: string }) {
   return (
-    <Text color="$foreground" fontSize={16} fontWeight="800">
+    <Text color="$foreground" fontSize={14} fontWeight="800">
       {children}
     </Text>
   );
 }
 
 function StatusChip({ label, tone }: { label: string; tone: "neutral" | "accent" | "warning" | "danger" | "success" }) {
-  const color = tone === "danger" ? "$danger" : tone === "warning" ? "$warning" : tone === "success" ? "$success" : tone === "accent" ? "$accent" : "$textSecondary";
+  const styles = {
+    neutral: { color: semanticLightTokens.textSecondary, backgroundColor: "#f4f5f6", borderColor: "#e9ecef" },
+    accent: { color: semanticLightTokens.accent, backgroundColor: "#fef3f4", borderColor: "#f2d4d9" },
+    warning: { color: semanticLightTokens.warning, backgroundColor: "#fff6e6", borderColor: "#f4e5cb" },
+    danger: { color: semanticLightTokens.danger, backgroundColor: "#fff0f2", borderColor: "#f2d4d9" },
+    success: { color: semanticLightTokens.success, backgroundColor: "#eaf8f1", borderColor: "#cfeddf" },
+  }[tone];
   return (
-    <YStack borderWidth={1} borderColor={color} style={{ flexShrink: 1, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12 }}>
-      <Text color={color} fontSize={11} fontWeight="800" numberOfLines={2}>
+    <YStack borderWidth={1} style={{ flexShrink: 1, paddingHorizontal: 9, paddingVertical: 5, borderRadius: 999, backgroundColor: styles.backgroundColor, borderColor: styles.borderColor }}>
+      <Text color={styles.color} fontSize={10} fontWeight="800" numberOfLines={2}>
         {label}
       </Text>
     </YStack>
   );
 }
 
-function KitCard({ label, value }: { label: string; value: string }) {
+function KitCard({ label, value, hero = false, tablet = false }: { label: string; value: string; hero?: boolean; tablet?: boolean }) {
   return (
     <Card
       testID={`takeout-confirm-modal-kit-${label.toLowerCase().replaceAll(" ", "-")}`}
-      flex={1}
+      flex={tablet ? 1 : undefined}
       gap="$2"
       backgroundColor="$card"
       borderColor="$border"
-      style={{ minWidth: 0, paddingHorizontal: 8, paddingVertical: 12, borderRadius: 16 }}
+      style={{ flexGrow: tablet ? 1 : 0, flexBasis: tablet ? 0 : hero ? "100%" : "48%", width: tablet ? undefined : hero ? "100%" : "48%", maxWidth: tablet ? undefined : hero ? "100%" : "48%", minWidth: 0, minHeight: tablet ? 116 : hero ? 94 : 88, paddingHorizontal: 12, paddingVertical: 12, borderRadius: 11, backgroundColor: hero ? "#fff6f7" : "#ffffff", borderColor: hero ? "#f0d8dd" : "#e7eaee" }}
     >
       <Text color="$textSecondary" fontSize={11} lineHeight={14} fontWeight="700">
         {label}
       </Text>
       <Text
         selectable
-        color="$foreground"
-        fontSize={20}
-        lineHeight={24}
+        fontSize={hero ? (tablet ? 29 : 32) : 19}
+        lineHeight={hero ? (tablet ? 34 : 38) : 24}
         fontWeight="800"
+        color={hero ? "$accent" : "$foreground"}
         accessibilityLabel={`${label}: ${value}`}
         style={{ flexShrink: 1 }}
       >

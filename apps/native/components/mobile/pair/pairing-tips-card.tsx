@@ -20,7 +20,7 @@ export function PairingTipsCard() {
       onPress={() => setExpanded(!expanded)}
       className="mb-4 min-h-[48px] active:opacity-90"
     >
-      <Card className="rounded-2xl border border-border p-0 overflow-hidden bg-card">
+      <Card className="rounded-2xl border border-border p-0 bg-card">
         <View className="flex-row items-center gap-3 px-4 py-3.5">
           <Text className="text-foreground font-medium text-sm flex-1 leading-snug">
             Como encontrar o QR Code
@@ -36,7 +36,7 @@ export function PairingTipsCard() {
         {expanded ? (
           <View className="px-4 pb-4 pt-0 border-t border-border">
             {TIPS.map((tip, i) => (
-              <View key={i} className="flex-row gap-2 mt-2">
+              <View key={tip} className="flex-row gap-2 mt-2">
                 <Text className="text-muted-foreground text-sm font-medium w-5 shrink-0 leading-snug">
                   {i + 1}.
                 </Text>

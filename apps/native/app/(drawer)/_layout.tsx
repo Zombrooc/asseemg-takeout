@@ -1,14 +1,11 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
-import { Link } from "expo-router";
 import { Drawer } from "expo-router/drawer";
 import { useThemeColor } from "heroui-native";
-import React from "react";
 
 import { useTakeoutConnection } from "@/contexts/takeout-connection-context";
 import { useEventsListRealtime } from "@/lib/takeout-realtime";
 import { safeThemeColor } from "@/utils/theme-colors";
-import { Pressable, Text } from "@/lib/primitives";
+import { Text } from "@/lib/primitives";
 
 function DrawerLayout() {
   const { baseUrl, deviceId, accessToken } = useTakeoutConnection();
@@ -22,6 +19,7 @@ function DrawerLayout() {
   return (
     <Drawer
       screenOptions={{
+        headerShown: false,
         headerTintColor: fg,
         headerStyle: { backgroundColor: bg },
         headerTitleStyle: {
@@ -83,29 +81,6 @@ function DrawerLayout() {
               size={size}
               color={focused ? color : fg}
             />
-          ),
-        }}
-      />
-      <Drawer.Screen
-        name="(tabs)"
-        options={{
-          headerTitle: "Tabs",
-          drawerLabel: ({ color, focused }) => (
-            <Text style={{ color: focused ? color : fg }}>Tabs</Text>
-          ),
-          drawerIcon: ({ size, color, focused }) => (
-            <MaterialIcons
-              name="border-bottom"
-              size={size}
-              color={focused ? color : fg}
-            />
-          ),
-          headerRight: () => (
-            <Link href="/modal" asChild>
-              <Pressable className="mr-4">
-                <Ionicons name="add-outline" size={24} color={fg} />
-              </Pressable>
-            </Link>
           ),
         }}
       />

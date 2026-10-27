@@ -1,41 +1,54 @@
 import { useTakeoutConnection } from "@/contexts/takeout-connection-context";
-import { Button, ScreenContainer } from "@/components/ui-tamagui";
+import { AppShell, Button, Card } from "@/components/ui";
 import { useRouter } from "expo-router";
-import { Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 export default function SettingsScreen() {
   const router = useRouter();
   const { isPaired, baseUrl, clearConnection } = useTakeoutConnection();
 
   return (
-    <ScreenContainer mode="static">
-      <View style={{ padding: 16, paddingTop: 24, flex: 1 }}>
-        <Text style={{ fontSize: 24, fontWeight: "600", color: "#111827", marginBottom: 8 }}>
-          Configurações
+    <AppShell active="settings">
+      <View style={{ paddingHorizontal: 18, paddingTop: 26, paddingBottom: 18, flex: 1, maxWidth: 940, width: "100%", alignSelf: "center" }}>
+        <Text style={{ color: "#c93647", fontSize: 11, fontWeight: "800", letterSpacing: 0.7, textTransform: "uppercase" }}>
+          Dispositivo
         </Text>
-        <Text style={{ color: "#6b7280", marginBottom: 24 }}>
+        <Text style={{ fontSize: 26, lineHeight: 31, fontWeight: "800", letterSpacing: -1.4, color: "#151a20", marginTop: 7 }}>
+          Ajustes
+        </Text>
+        <Text style={{ color: "#64707e", fontSize: 13, lineHeight: 20, marginTop: 8, marginBottom: 17 }}>
           Conexão e informações do app.
         </Text>
 
         {isPaired ? (
           <>
-            <View style={{ marginBottom: 16 }}>
-              <Text style={{ color: "#6b7280", fontSize: 12, marginBottom: 4 }}>Desktop</Text>
-              <Text style={{ color: "#111827" }} numberOfLines={1} ellipsizeMode="middle">
-                {baseUrl || "—"}
-              </Text>
-            </View>
-            <View style={{ height: 1, backgroundColor: "#e5e7eb", marginVertical: 16 }} />
-            <Button
-              testID="settings-unpair"
-              variant="bordered"
-              onPress={async () => {
-                await clearConnection();
-                router.replace("/pair");
-              }}
-            >
-              Desparear
-            </Button>
+            <Card style={styles.connectionCard}>
+              <Text style={{ color: "#1d232a", fontSize: 14, fontWeight: "800" }}>Conexão</Text>
+              <View style={styles.connectionRow}>
+                <View style={styles.connectionContent}>
+                  <View style={styles.connectionIcon}>
+                    <Text style={styles.connectionIconText}>✓</Text>
+                  </View>
+                  <View style={styles.connectionCopy}>
+                    <Text style={styles.connectionTitle}>Desktop pareado</Text>
+                <Text style={styles.connectionUrl} numberOfLines={1} ellipsizeMode="middle">
+                  {baseUrl || "—"}
+                </Text>
+              </View>
+                  </View>
+              </View>
+              <Button
+                testID="settings-unpair"
+                variant="secondary"
+                onPress={async () => {
+                  await clearConnection();
+                  router.replace("/pair");
+                }}
+                style={styles.unpairButton}
+              >
+                Desparear dispositivo
+              </Button>
+            </Card>
           </>
         ) : (
           <Text style={{ color: "#6b7280" }}>
@@ -43,6 +56,18 @@ export default function SettingsScreen() {
           </Text>
         )}
       </View>
-    </ScreenContainer>
+    </AppShell>
   );
 }
+
+const styles = StyleSheet.create({
+  connectionCard: { padding: 17, marginTop: 0 },
+  connectionRow: { minHeight: 72, paddingVertical: 12, borderTopWidth: 1, borderBottomWidth: 1, borderColor: "#e7eaee", marginTop: 12, justifyContent: "center" },
+  connectionContent: { flexDirection: "row", alignItems: "center", gap: 10 },
+  connectionIcon: { display: "none" },
+  connectionIconText: { color: "#13845c", fontSize: 18, fontWeight: "800" },
+  connectionCopy: { flex: 1, minWidth: 0 },
+  connectionTitle: { color: "#1d232a", fontSize: 13, fontWeight: "700" },
+  connectionUrl: { color: "#64707e", fontSize: 11, marginTop: 5 },
+  unpairButton: { marginTop: 16, alignSelf: "stretch", minHeight: 43, borderRadius: 9 },
+});

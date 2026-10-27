@@ -10,9 +10,10 @@ type Props = {
   events: EventSummary[];
   onOpenEvent: (eventId: string) => void;
   onPair?: () => void;
+  isLive?: boolean;
 };
 
-export function EventsList({ isLoading, events, onOpenEvent, onPair }: Props) {
+export function EventsList({ isLoading, events, onOpenEvent, onPair, isLive = true }: Props) {
   if (isLoading) {
     return (
       <View className="py-12 items-center justify-center min-h-[160px]">
@@ -38,7 +39,7 @@ export function EventsList({ isLoading, events, onOpenEvent, onPair }: Props) {
   return (
     <View className="gap-3 flex-1">
       {events.map((event) => (
-        <EventCard key={event.eventId} event={event} onPress={onOpenEvent} />
+        <EventCard key={event.eventId} event={event} onPress={onOpenEvent} isLive={isLive} />
       ))}
     </View>
   );

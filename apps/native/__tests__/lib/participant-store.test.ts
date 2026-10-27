@@ -38,6 +38,44 @@ describe("participant entity store", () => {
     expect(participantStore.getIds("event-1", "json_sync")).toBe(before);
   });
 
+  it("keeps participant content available through pending and authoritative transitions", () => {
+    const first = participant("person-1", "ticket-1", "Andre Luis");
+    participantStore.hydrate("event-1", "json_sync", [first]);
+    const key = createParticipantEntityKey("event-1", "json_sync", "ticket-1");
+
+    participantStore.setSyncStatus("event-1", "json_sync", "ticket-1", "pending", "op-1");
+    expect(participantStore.get(key)?.participant.name).toBe("Andre Luis");
+
+    participantStore.setAuthoritativeCheckin("event-1", "json_sync", "ticket-1", true, 10);
+    const snapshot = participantStore.get(key);
+    expect(snapshot?.participant.name).toBe("Andre Luis");
+    expect((snapshot?.participant as { ticketId?: string } | undefined)?.ticketId).toBe("ticket-1");
+    expect(snapshot?.authoritativeCheckin).toBe(true);
+  });
+
+  it("does not let an older HTTP snapshot erase a local ACK", () => {
+    participantStore.hydrate("event-1", "json_sync", [participant("person-1", "ticket-1", "Andre Luis")]);
+    participantStore.setAuthoritativeCheckin("event-1", "json_sync", "ticket-1", true, 10);
+
+    participantStore.hydrate("event-1", "json_sync", [participant("person-1", "ticket-1", "Andre Luis")]);
+
+    const snapshot = participantStore.get(createParticipantEntityKey("event-1", "json_sync", "ticket-1"));
+    expect(snapshot?.participant.name).toBe("Andre Luis");
+    expect(snapshot?.participant.checkinDone).toBe(true);
+    expect(snapshot?.authoritativeCheckin).toBe(true);
+  });
+
+  it("allows an ordered undo event to clear a previous ACK", () => {
+    participantStore.hydrate("event-1", "json_sync", [participant("person-1", "ticket-1")]);
+    participantStore.setAuthoritativeCheckin("event-1", "json_sync", "ticket-1", true, 10);
+    participantStore.setAuthoritativeCheckin("event-1", "json_sync", "ticket-1", false, 11);
+
+    const snapshot = participantStore.get(createParticipantEntityKey("event-1", "json_sync", "ticket-1"));
+    expect(snapshot?.participant.checkinDone).toBe(false);
+    expect(snapshot?.authoritativeCheckin).toBe(false);
+    expect(snapshot?.syncStatus).toBe("idle");
+  });
+
   it("ignores obsolete check-in events", () => {
     participantStore.hydrate("event-1", "json_sync", [participant("person-1", "ticket-1")]);
     expect(participantStore.setAuthoritativeCheckin("event-1", "json_sync", "ticket-1", true, 20)).toBe(true);

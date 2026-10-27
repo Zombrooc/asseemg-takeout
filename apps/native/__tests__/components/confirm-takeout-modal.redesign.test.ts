@@ -60,11 +60,15 @@ describe("confirm-takeout-modal redesign", () => {
     const source = readFileSync(modalPath, "utf8");
 
     expect(source).toContain("Conferência do kit");
-    expect(source).toContain("Confira antes de entregar ao participante");
-    expect(source).toContain('label="Ingresso"');
+    expect(source).toContain("Confira os dados antes de entregar o kit.");
+    expect(source).toContain("Dados do kit");
+    expect(source).toContain("Registrar entrega");
+    expect(source).toContain('label="Modalidade"');
     expect(source).toContain('label="Tamanho da camisa"');
     expect(source).toContain('label="Número de peito"');
     expect(source).toContain("Confirmar check-in");
+    expect(source).toContain('variant="primary"');
+    expect(source).toContain('flexBasis: tablet ? 0 : hero ? "100%" : "48%"');
     expect(source).toContain("paddingBottom: Math.max(insets.bottom, 12)");
     expect(source).not.toContain("checkedKit");
     expect(source).not.toContain("Conferi o kit antes da entrega");

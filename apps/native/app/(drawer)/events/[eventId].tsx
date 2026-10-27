@@ -15,23 +15,23 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Alert, BackHandler } from "react-native";
 
 import {
-	EventHeader,
 	OfflineQueueNotice,
 	QrTicketScannerOverlay,
 	QuickActionsRow,
 	SearchBar,
 	SummaryStats,
-} from "@/components/mobile-tamagui/event";
-import { EditParticipantModal } from "@/components/mobile-tamagui/event/edit-participant-modal";
-import { LegacyCreateParticipantModal } from "@/components/mobile-tamagui/event/legacy-create-participant-modal";
+} from "@/components/mobile/event";
+import { EditParticipantModal } from "@/components/mobile/event/edit-participant-modal";
+import { LegacyCreateParticipantModal } from "@/components/mobile/event/legacy-create-participant-modal";
 import { ConfirmTakeoutModal } from "@/components/mobile/audit/confirm-takeout-modal";
-import { ParticipantListItem } from "@/components/mobile-tamagui/participant-list-item";
+import { ParticipantListItem, ParticipantListItemPlaceholder } from "@/components/mobile/participant-list-item";
 import {
+	AppShell,
 	Banner,
 	Button,
 	ScreenContainer,
 	Spinner,
-} from "@/components/ui-tamagui";
+} from "@/components/ui";
 import { formatDateShort, normalizeDateOnly } from "@/lib/format-date";
 import { useTakeoutRealtime } from "@/lib/takeout-realtime";
 import { getPendingQueue } from "@/lib/takeout-queue";
@@ -54,13 +54,15 @@ import {
 import { getSyncCursor } from "@/lib/storage/takeout-database";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { FlashList } from "@shopify/flash-list";
-import { Text, View } from "react-native";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { StyleSheet, Text, View } from "react-native";
+import { Pressable } from "@/lib/primitives";
 import { recordTakeoutMetric } from "@/lib/takeout-metrics";
 
 const PARTICIPANTS_REFRESH_INTERVAL_MS = 120_000;
 const EMPTY_PARTICIPANT_ALERTS: ParticipantAlert[] = [];
 const EMPTY_PARTICIPANT_ALERT_MAP: Record<string, ParticipantAlert[]> = {};
-const PARTICIPANT_LIST_CONTENT_STYLE = { paddingVertical: 8 };
+const PARTICIPANT_LIST_CONTENT_STYLE = { paddingVertical: 8, backgroundColor: "#f6f7f8" };
 const participantKeyExtractor = (entityKey: string) => entityKey;
 
 type SourceType = TakeoutSourceType;
@@ -99,11 +101,17 @@ const ParticipantRow = memo(function ParticipantRow({
 }: ParticipantRowProps) {
 	recordTakeoutMetric("participant_render");
 	const snapshot = useParticipantEntity(entityKey);
-	if (!snapshot) return null;
+	if (!snapshot) {
+		recordTakeoutMetric("participant_missing_snapshot");
+		return <ParticipantListItemPlaceholder />;
+	}
 	const item = snapshot.participant;
-	const ticketLabel = snapshot.sourceType === "legacy_csv" && isLegacyParticipant(item)
-		? `${item.modality ?? "Legado"} #${item.bibNumber}`
-		: ((item as EventParticipant).sourceTicketId ?? (item as EventParticipant).ticketId);
+	const legacyItem = snapshot.sourceType === "legacy_csv" && isLegacyParticipant(item)
+		? item
+		: null;
+	const eventItem = item as EventParticipant;
+	const bibNumber = legacyItem?.bibNumber ?? eventItem.bibNumber ?? null;
+	const ticketLabel = legacyItem?.modality ?? eventItem.ticketName ?? "Ingresso";
 	return (
 		<ParticipantListItem
 			entityKey={entityKey}
@@ -111,6 +119,8 @@ const ParticipantRow = memo(function ParticipantRow({
 			ticketId={snapshot.entityId}
 			name={item.name}
 			ticketLabel={ticketLabel}
+			bibNumber={bibNumber}
+			shirtSize={item.shirtSize ?? null}
 			isConfirmed={snapshot.authoritativeCheckin}
 			isPendingSync={snapshot.syncStatus === "pending" || snapshot.syncStatus === "sending"}
 			isConflict={snapshot.syncStatus === "conflict"}
@@ -131,6 +141,14 @@ const EmptyList = memo(function EmptyList() {
 		>
 			Nenhum participante.
 		</Text>
+	);
+});
+
+const LoadingList = memo(function LoadingList() {
+	return (
+		<View style={eventStyles.listLoading}>
+			<Spinner size="large" />
+		</View>
 	);
 });
 
@@ -568,21 +586,46 @@ export default function EventScreen() {
 
 	return (
 		<>
-			<ScreenContainer mode="static">
-				{event ? (
-					<EventHeader
-						title={event.name ?? eventId}
-						subtitle={
-							event.startDate ? formatDateShort(event.startDate) : undefined
-						}
-						isLive={isReachable}
-					/>
-				) : null}
+			<AppShell active="events">
+				<View style={eventStyles.page}>
+					<FlashList
+						style={eventStyles.participantList}
+						data={filteredParticipantIds}
+						keyExtractor={participantKeyExtractor}
+						renderItem={renderItem}
+						contentContainerStyle={PARTICIPANT_LIST_CONTENT_STYLE}
+						ListHeaderComponent={
+							<View style={eventStyles.listHeader}>
+								<Pressable
+						accessibilityRole="button"
+						accessibilityLabel="Voltar aos eventos"
+						onPress={() => router.push("/(drawer)")}
+						style={({ pressed }) => [eventStyles.back, pressed && eventStyles.pressed]}
+								>
+						<Ionicons name="arrow-back" size={16} color="#64707e" />
+						<Text style={eventStyles.backText}>Voltar aos eventos</Text>
+					</Pressable>
+
+					{event ? (
+						<View style={eventStyles.heading}>
+							<View style={eventStyles.headingCopy}>
+								<Text style={eventStyles.kicker}>Retirada de kits</Text>
+								<Text style={eventStyles.title} numberOfLines={3}>{event.name ?? eventId}</Text>
+								{event.startDate ? (
+									<View style={eventStyles.description}>
+										<Ionicons name="calendar-outline" size={15} color="#64707e" />
+										<Text style={eventStyles.descriptionText}>{formatDateShort(event.startDate)}</Text>
+									</View>
+								) : null}
+							</View>
+							<View style={[eventStyles.liveDot, !isReachable && eventStyles.offlineDot]} />
+						</View>
+					) : null}
 
 				{!isReachable ? (
 					<Banner
 						variant="warn"
-						style={{ marginHorizontal: 16, marginTop: 12 }}
+						style={eventStyles.offlineBanner}
 					>
 						<Text style={{ color: "#111827", fontSize: 14, marginBottom: 12 }}>
 							Desktop desconectado. Conecte-se para sincronizar dados.
@@ -598,27 +641,6 @@ export default function EventScreen() {
 					</Banner>
 				) : null}
 
-				<View
-					style={{
-						paddingHorizontal: 16,
-						paddingVertical: 8,
-						borderBottomWidth: 1,
-						borderColor: "#e5e7eb",
-						backgroundColor: "#ffffff",
-					}}
-				>
-					<SearchBar value={searchQuery} onChange={setSearchQuery} />
-					<QuickActionsRow
-						onScan={handleOpenQrScanner}
-						onCreateReservation={
-							sourceType === "legacy_csv" ? handleCreateReservation : undefined
-						}
-						createDisabled={!isReachable || reservedNumbers.length === 0}
-					/>
-				</View>
-
-				<OfflineQueueNotice visible={offlineNoticeVisible} />
-
 				<SummaryStats
 					total={total}
 					confirmed={confirmed}
@@ -627,29 +649,32 @@ export default function EventScreen() {
 					conflicts={participantCounts.conflicts}
 				/>
 
-				{participantsQuery.isLoading ? (
-					<View
-						style={{
-							flex: 1,
-							justifyContent: "center",
-							alignItems: "center",
-							minHeight: 200,
-							backgroundColor: "#ffffff",
-						}}
-					>
-						<Spinner size="large" />
-					</View>
-				) : (
-					<FlashList
-						data={filteredParticipantIds}
-						keyExtractor={participantKeyExtractor}
-						renderItem={renderItem}
-						contentContainerStyle={PARTICIPANT_LIST_CONTENT_STYLE}
-						ListEmptyComponent={EmptyList}
+				<View style={eventStyles.searchArea}>
+					<SearchBar value={searchQuery} onChange={setSearchQuery} />
+					<QuickActionsRow
+						onScan={handleOpenQrScanner}
+						onCreateReservation={
+							sourceType === "legacy_csv" ? handleCreateReservation : undefined
+						}
+						createDisabled={!isReachable || reservedNumbers.length === 0}
+					/>
+					<Text style={eventStyles.searchHelp}>Busque por nome, CPF ou número de peito.</Text>
+				</View>
+
+				<OfflineQueueNotice visible={offlineNoticeVisible} />
+
+				<View style={eventStyles.participantHeading}>
+					<Text style={eventStyles.sectionTitle}>Participantes</Text>
+					<Text style={eventStyles.sectionMeta}>{filteredParticipantIds.length} encontrados</Text>
+				</View>
+
+							</View>
+						}
+						ListEmptyComponent={participantsQuery.isLoading ? LoadingList : EmptyList}
 						keyboardShouldPersistTaps="handled"
 					/>
-				)}
-			</ScreenContainer>
+				</View>
+			</AppShell>
 
 			<ConfirmTakeoutModal
 				visible={selectedEntityKey != null}
@@ -683,3 +708,27 @@ export default function EventScreen() {
 		</>
 	);
 }
+
+const eventStyles = StyleSheet.create({
+	page: { flex: 1, minHeight: 0, paddingHorizontal: 18, paddingTop: 20, paddingBottom: 18, maxWidth: 940, width: "100%", alignSelf: "center" },
+	listHeader: { backgroundColor: "#ffffff" },
+	back: { minHeight: 36, paddingVertical: 6, paddingRight: 8, flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start" },
+	backText: { color: "#64707e", fontSize: 12, fontWeight: "700" },
+	heading: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 2 },
+	headingCopy: { flex: 1, minWidth: 0 },
+	kicker: { color: "#c93647", fontSize: 11, fontWeight: "800", letterSpacing: 0.6, textTransform: "uppercase" },
+	title: { color: "#151a20", fontSize: 26, lineHeight: 31, fontWeight: "800", letterSpacing: -1.4, marginTop: 7 },
+	description: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 9 },
+	descriptionText: { color: "#64707e", fontSize: 12 },
+	liveDot: { width: 9, height: 9, borderRadius: 99, backgroundColor: "#13845c", marginTop: 9 },
+	offlineDot: { backgroundColor: "#96600e" },
+	offlineBanner: { marginTop: 13 },
+	searchArea: { marginTop: 22 },
+	searchHelp: { color: "#7d8793", fontSize: 11, marginTop: 8 },
+	listLoading: { minHeight: 220, justifyContent: "center", alignItems: "center", backgroundColor: "#ffffff" },
+	participantList: { flex: 1 },
+	participantHeading: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, marginTop: 22, marginBottom: 13 },
+	sectionTitle: { color: "#151a20", fontSize: 15, fontWeight: "800", letterSpacing: -0.3 },
+	sectionMeta: { color: "#7d8793", fontSize: 11 },
+	pressed: { opacity: 0.7 },
+});

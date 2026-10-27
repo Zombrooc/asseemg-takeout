@@ -20,7 +20,7 @@ export const AppThemeProvider = ({ children }: { children: React.ReactNode }) =>
     return theme === "light";
   }, [theme]);
 
-  const isDark = useMemo(() => theme === "dark", [theme]);
+  const isDark = false;
 
   const value = useMemo(
     () => ({

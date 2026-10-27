@@ -35,31 +35,27 @@ describe("metro-resolution contract (non-regression)", () => {
     expect(existsSync(PATCH_PATH)).toBe(false);
   });
 
-  it("contract 4: Uniwind internal react-native imports do not resolve back to the shim", () => {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const config = require(METRO_CONFIG_PATH) as {
-      resolver: { resolveRequest: Function };
-    };
-    const resolved = config.resolver.resolveRequest(
-      { originModulePath: path.join(NATIVE_ROOT, "node_modules/uniwind/src/components/native/View.tsx") },
-      "react-native",
-      "android",
-    ) as { filePath?: string };
-    expect(resolved.filePath).not.toBe(path.join(NATIVE_ROOT, "react-native-shim.js"));
-    expect(resolved.filePath).toMatch(/[\\/]react-native[\\/]index\.js$/);
+  it("contract 4: Metro does not globally replace react-native primitives", () => {
+    const metroSource = readFileSync(METRO_CONFIG_PATH, "utf8");
+
+    expect(existsSync(path.join(NATIVE_ROOT, "react-native-shim.js"))).toBe(false);
+    expect(metroSource).not.toContain("react-native-shim");
+    expect(metroSource).not.toContain("resolver.resolveRequest");
   });
 
-  it("contract 5: Expo Router sources must not have compiled JavaScript route duplicates", () => {
-    const routeFiles: string[] = [];
+  it("contract 5: application sources must not have compiled JavaScript duplicates", () => {
+    const generatedFiles: string[] = [];
     const visit = (directory: string) => {
       for (const entry of readdirSync(directory, { withFileTypes: true })) {
         const absolutePath = path.join(directory, entry.name);
         if (entry.isDirectory()) visit(absolutePath);
-        else if (entry.name.endsWith(".js")) routeFiles.push(absolutePath);
+        else if (entry.name.endsWith(".js")) generatedFiles.push(absolutePath);
       }
     };
 
-    visit(path.join(NATIVE_ROOT, "app"));
-    expect(routeFiles).toEqual([]);
+    for (const directory of ["app", "components", "contexts", "lib", "utils"]) {
+      visit(path.join(NATIVE_ROOT, directory));
+    }
+    expect(generatedFiles).toEqual([]);
   });
 });

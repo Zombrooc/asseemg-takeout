@@ -1,5 +1,5 @@
-import { existsSync, readFileSync } from "fs";
-import path from "path";
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
 
 const screenPath = path.resolve(
 	__dirname,
@@ -19,7 +19,7 @@ describe("event screen confirmation performance", () => {
 			"const EMPTY_PARTICIPANT_ALERTS: ParticipantAlert[] = [];",
 		);
 		expect(source).toContain(
-			"const PARTICIPANT_LIST_CONTENT_STYLE = { paddingVertical: 8 };",
+			'const PARTICIPANT_LIST_CONTENT_STYLE = { paddingVertical: 8, backgroundColor: "#f6f7f8" };',
 		);
 		expect(source).toContain("keyExtractor={participantKeyExtractor}");
 		expect(source).toContain(
@@ -29,6 +29,9 @@ describe("event screen confirmation performance", () => {
 		expect(source).toContain("data={filteredParticipantIds}");
 		expect(source).toContain("<ParticipantRow");
 		expect(source).toContain("useParticipantEntity(entityKey)");
+		expect(source).toContain("ListHeaderComponent=");
+		expect(source).toContain("ListEmptyComponent={participantsQuery.isLoading ? LoadingList : EmptyList}");
+		expect(source).not.toContain("eventStyles.listArea");
 		expect(source).not.toContain("extraData={participantListExtraData}");
 		expect(source).not.toContain("participants.find((p)");
 	});
@@ -37,14 +40,14 @@ describe("event screen confirmation performance", () => {
 		const editModal = readFileSync(
 			path.resolve(
 				__dirname,
-				"../../components/mobile-tamagui/event/edit-participant-modal.tsx",
+				"../../components/mobile/event/edit-participant-modal.tsx",
 			),
 			"utf-8",
 		);
 		const createModal = readFileSync(
 			path.resolve(
 				__dirname,
-				"../../components/mobile-tamagui/event/legacy-create-participant-modal.tsx",
+				"../../components/mobile/event/legacy-create-participant-modal.tsx",
 			),
 			"utf-8",
 		);

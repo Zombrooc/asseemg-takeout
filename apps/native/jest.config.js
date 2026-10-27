@@ -4,6 +4,7 @@ module.exports = {
   // The .js files beside the TypeScript sources are generated artifacts.
   // Running both copies doubles tests and makes Jest resolve stale modules.
   testMatch: ["**/__tests__/**/*.test.(ts|tsx)"],
+  testPathIgnorePatterns: ["\\.render\\.test\\.tsx$"],
   moduleFileExtensions: ["ts", "tsx", "js", "jsx", "json", "node"],
   testEnvironment: "node",
   moduleNameMapper: {

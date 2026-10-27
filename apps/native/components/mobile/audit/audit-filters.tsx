@@ -4,7 +4,7 @@ import { View } from "@/lib/primitives";
 /** Alinhado a GET /audit (status: CONFIRMED | DUPLICATE | FAILED | REVERSED) */
 const OPTIONS = ["ALL", "CONFIRMED", "DUPLICATE", "FAILED", "REVERSED"] as const;
 
-type StatusFilter = (typeof OPTIONS)[number];
+export type StatusFilter = (typeof OPTIONS)[number];
 
 const STATUS_LABEL: Record<StatusFilter, string> = {
   ALL: "Todos",

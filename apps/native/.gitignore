@@ -10,6 +10,14 @@ npm-debug.*
 *.orig.*
 web-build/
 
+# TypeScript is the single source of application code. Do not commit emitted
+# JavaScript beside .ts/.tsx files: Metro can resolve it before TypeScript.
+app/**/*.js
+components/**/*.js
+contexts/**/*.js
+lib/**/*.js
+utils/**/*.js
+
 # macOS
 .DS_Store
 
