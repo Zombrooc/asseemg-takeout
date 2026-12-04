@@ -55,7 +55,7 @@ import {
 } from "@/lib/storage/participant-repository";
 import { getSyncCursor } from "@/lib/storage/takeout-database";
 import { CameraView, useCameraPermissions } from "expo-camera";
-import { FlashList } from "@shopify/flash-list";
+import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { StyleSheet, Text, View } from "react-native";
 import { Pressable } from "@/lib/primitives";
@@ -185,6 +185,8 @@ export default function EventScreen() {
 	const [editingParticipant, setEditingParticipant] =
 		useState<DisplayParticipant | null>(null);
 	const [searchQuery, setSearchQuery] = useState("");
+	const [showScrollToTop, setShowScrollToTop] = useState(false);
+	const participantListRef = useRef<FlashListRef<string>>(null);
 	const [showQrScanner, setShowQrScanner] = useState(false);
 	const [showCreateModal, setShowCreateModal] = useState(false);
 	const [showEventActions, setShowEventActions] = useState(false);
@@ -604,12 +606,24 @@ export default function EventScreen() {
 		<>
 			<AppShell active="events">
 				<View style={eventStyles.page}>
+					<View style={eventStyles.stickySearchArea}>
+						<View style={eventStyles.searchRow}>
+							<View style={eventStyles.searchField}>
+								<SearchBar value={searchQuery} onChange={setSearchQuery} />
+							</View>
+							<QuickActionsRow onScan={handleOpenQrScanner} />
+						</View>
+						<Text style={eventStyles.searchHelp}>Busque por nome, CPF ou número de peito.</Text>
+					</View>
 					<FlashList
+						ref={participantListRef}
 						style={eventStyles.participantList}
 						data={filteredParticipantIds}
 						keyExtractor={participantKeyExtractor}
 						renderItem={renderItem}
 						contentContainerStyle={PARTICIPANT_LIST_CONTENT_STYLE}
+						onScroll={(event) => setShowScrollToTop(event.nativeEvent.contentOffset.y > 180)}
+						scrollEventThrottle={16}
 						ListHeaderComponent={
 							<View style={eventStyles.listHeader}>
 								<Pressable
@@ -674,16 +688,6 @@ export default function EventScreen() {
 					style={eventStyles.stats}
 				/>
 
-				<View style={eventStyles.searchArea}>
-					<View style={eventStyles.searchRow}>
-						<View style={eventStyles.searchField}>
-							<SearchBar value={searchQuery} onChange={setSearchQuery} />
-						</View>
-						<QuickActionsRow onScan={handleOpenQrScanner} />
-					</View>
-					<Text style={eventStyles.searchHelp}>Busque por nome, CPF ou número de peito.</Text>
-				</View>
-
 								<OfflineQueueNotice
 									visible={offlineNoticeVisible || pendingQueueItems.length > 0}
 									count={pendingQueueItems.length}
@@ -722,6 +726,17 @@ export default function EventScreen() {
 						ListEmptyComponent={participantsQuery.isLoading ? LoadingList : EmptyList}
 						keyboardShouldPersistTaps="handled"
 					/>
+					{showScrollToTop ? (
+						<Pressable
+							accessibilityRole="button"
+							accessibilityLabel="Voltar ao topo"
+							testID="participant-scroll-to-top"
+							onPress={() => participantListRef.current?.scrollToOffset({ offset: 0, animated: true })}
+							style={({ pressed }) => [eventStyles.scrollToTopButton, pressed && eventStyles.pressed]}
+						>
+							<Ionicons name="arrow-up" size={20} color="#ffffff" />
+						</Pressable>
+					) : null}
 				</View>
 			</AppShell>
 
@@ -792,6 +807,7 @@ const eventStyles = StyleSheet.create({
 	offlineBanner: { marginTop: 13 },
 	stats: { marginTop: 21 },
 	searchArea: { marginTop: 22 },
+	stickySearchArea: { paddingBottom: 12, backgroundColor: "#ffffff", zIndex: 1 },
 	searchRow: { flexDirection: "row", alignItems: "center", gap: 9 },
 	searchField: { flex: 1, minWidth: 0 },
 	searchHelp: { color: "#7d8793", fontSize: 11, marginTop: 8 },
@@ -803,6 +819,7 @@ const eventStyles = StyleSheet.create({
 	filterTextActive: { color: "#c93647" },
 	listLoading: { minHeight: 220, justifyContent: "center", alignItems: "center", backgroundColor: "#ffffff" },
 	participantList: { flex: 1 },
+	scrollToTopButton: { position: "absolute", bottom: 20, alignSelf: "center", width: 48, height: 48, borderRadius: 24, backgroundColor: "#c93647", alignItems: "center", justifyContent: "center", elevation: 4 },
 	participantHeading: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, marginTop: 22, marginBottom: 13 },
 	sectionTitle: { color: "#151a20", fontSize: 15, fontWeight: "800", letterSpacing: -0.3 },
 	sectionMeta: { color: "#7d8793", fontSize: 11 },

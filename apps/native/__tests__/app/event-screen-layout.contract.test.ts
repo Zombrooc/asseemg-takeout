@@ -33,4 +33,13 @@ describe("event participant screen layout contract", () => {
     expect(row).toContain("paddingVertical: 9");
     expect(row).not.toContain('overflow: "hidden"');
   });
+
+  it("keeps participant search accessible and provides a return-to-top control", () => {
+    const screen = source("app/(drawer)/events/[eventId].tsx");
+
+    expect(screen).toContain("stickySearchArea: { paddingBottom: 12");
+    expect(screen).toContain('testID="participant-scroll-to-top"');
+    expect(screen).toContain("scrollToOffset({ offset: 0, animated: true })");
+    expect(screen).toContain("contentOffset.y > 180");
+  });
 });
