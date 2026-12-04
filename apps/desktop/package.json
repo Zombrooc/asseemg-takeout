@@ -8,10 +8,10 @@
   "type": "module",
   "main": "./out/main/index.js",
   "scripts": {
-    "dev": "electron-vite dev",
+    "dev": "install-electron --no && electron-vite dev",
     "build": "electron-vite build",
     "dist": "pnpm run build && electron-builder --win",
-    "preview": "electron-vite preview",
+    "preview": "install-electron --no && electron-vite preview",
     "lint": "biome lint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
