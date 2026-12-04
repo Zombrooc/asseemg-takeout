@@ -17,7 +17,7 @@ async function pairedServer() {
   const address = server.httpServer.address();
   if (!address || typeof address === "string") throw new Error("server address unavailable");
   const base = `http://127.0.0.1:${address.port}`;
-  const pairing = await fetch(`${base}/pair/info`).then((response) => response.json()) as { pairingToken: string };
+  const pairing = await fetch(`${base}/pair/info`, { headers: { Authorization: `Bearer ${server.adminAccessToken}` } }).then((response) => response.json()) as { pairingToken: string };
   const paired = await fetch(`${base}/pair`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

@@ -21,6 +21,7 @@ declare global {
         port: number;
         reason?: string;
       }>;
+      adminAccessToken(): Promise<string>;
       saveFile(payload: {
         defaultPath: string;
         filters: Array<{ name: string; extensions: string[] }>;

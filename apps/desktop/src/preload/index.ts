@@ -8,6 +8,7 @@ contextBridge.exposeInMainWorld("desktopWindow", {
 		ipcRenderer.invoke("window:is-maximized") as Promise<boolean>,
 	firewallStatus: () => ipcRenderer.invoke("firewall:status"),
 	allowFirewall: () => ipcRenderer.invoke("firewall:allow"),
+	adminAccessToken: () => ipcRenderer.invoke("auth:admin-access-token") as Promise<string>,
 	saveFile: (payload: {
 		defaultPath: string;
 		filters: Array<{ name: string; extensions: string[] }>;

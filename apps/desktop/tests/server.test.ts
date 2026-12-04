@@ -50,7 +50,7 @@ describe("takeout server", () => {
 
     const health = await fetch(`http://127.0.0.1:${address.port}/health`);
     expect(await health.json()).toEqual({ status: "ok" });
-    const pairing = await fetch(`http://127.0.0.1:${address.port}/pair/info`);
+    const pairing = await fetch(`http://127.0.0.1:${address.port}/pair/info`, { headers: { Authorization: `Bearer ${server.adminAccessToken}` } });
     expect(await pairing.json()).toMatchObject({ baseUrl: "http://192.168.1.50:5555" });
   });
 
@@ -73,6 +73,18 @@ describe("takeout server", () => {
       startDate: "2026-09-20",
       sourceType: "manual",
 	    });
+	});
+
+	it("does not disclose or renew pairing credentials without the desktop credential", async () => {
+		const server = createTakeoutServer({ db: openMemoryDatabase(), baseUrl: "http://192.168.1.50:5555" });
+		runningServers.push(server);
+		await startTakeoutServer(server, 0);
+		const address = server.httpServer.address();
+		if (!address || typeof address === "string") throw new Error("server address unavailable");
+		const base = `http://127.0.0.1:${address.port}`;
+		expect((await fetch(`${base}/pair/info`)).status).toBe(401);
+		expect((await fetch(`${base}/pair/renew`, { method: "POST" })).status).toBe(401);
+		expect((await fetch(`${base}/pair/renew`, { method: "POST", headers: { Authorization: `Bearer ${server.adminAccessToken}` } })).status).toBe(200);
 	});
 
 	it("creates and consumes legacy reservations when registering a participant", async () => {
@@ -241,7 +253,7 @@ describe("takeout server", () => {
 		});
 		expect(imported.status).toBe(200);
 
-		const pairing = await fetch(`${base}/pair/info`).then((response) => response.json()) as { pairingToken: string };
+		const pairing = await fetch(`${base}/pair/info`, { headers: { Authorization: `Bearer ${server.adminAccessToken}` } }).then((response) => response.json()) as { pairingToken: string };
 		const paired = await fetch(`${base}/pair`, {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },

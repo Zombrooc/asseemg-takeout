@@ -74,6 +74,11 @@ function registerWindowIpc(): void {
 		assertTrustedRenderer(event);
 		return allowFirewall();
 	});
+	ipcMain.handle("auth:admin-access-token", (event) => {
+		assertTrustedRenderer(event);
+		if (!takeoutServer) throw new Error("Takeout server is unavailable");
+		return takeoutServer.adminAccessToken;
+	});
 	ipcMain.handle(
 		"file:save-base64",
 		async (

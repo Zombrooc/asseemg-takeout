@@ -26,9 +26,14 @@ export type {
 };
 
 const BASE_URL = "http://127.0.0.1:5555";
+const adminAccessToken =
+	typeof window === "undefined"
+		? Promise.resolve("")
+		: window.desktopWindow.adminAccessToken();
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
 	const headers = new Headers(init?.headers);
+	headers.set("Authorization", `Bearer ${await adminAccessToken}`);
 	// Let fetch set the multipart boundary for FormData bodies. Setting JSON here
 	// makes Express's JSON parser try to parse the multipart delimiter.
 	if (!headers.has("Content-Type") && !(init?.body instanceof FormData)) {

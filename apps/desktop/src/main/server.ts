@@ -8,6 +8,7 @@ import multer from "multer";
 import { WebSocketServer, WebSocket } from "ws";
 import { extractWixQrIdentifiers, getQrLookupValues } from "@pickup/api/wix-qr";
 import { syncClientMessageSchema, type SyncCommand } from "@pickup/api/takeout-contracts";
+import { authenticate, authorize } from "./auth";
 import type { SqliteDatabase } from "./db";
 import {
 	computeAge,
@@ -29,12 +30,14 @@ export type TakeoutServer = {
 	app: Express;
 	httpServer: HttpServer;
 	wsServer: WebSocketServer;
+	adminAccessToken: string;
 	close(): Promise<void>;
 };
 
 type ServerOptions = {
 	db: SqliteDatabase;
 	baseUrl?: string;
+	adminAccessToken?: string;
 };
 
 type EventRow = {
@@ -241,7 +244,7 @@ function getAuthenticatedIdentity(
 	const header = req.header("authorization");
 	const accessToken = header?.startsWith("Bearer ") ? header.slice(7) : null;
 	if (!accessToken) return null;
-	const paired = db.prepare("SELECT device_id, operator_alias FROM paired_devices WHERE access_token = ?").get(accessToken) as { device_id: string; operator_alias: string | null } | undefined;
+	const paired = db.prepare("SELECT device_id, operator_alias FROM paired_devices WHERE access_token = ? AND role = 'STAFF' AND revoked_at IS NULL").get(accessToken) as { device_id: string; operator_alias: string | null } | undefined;
 	return paired ? { deviceId: paired.device_id, operatorAlias: paired.operator_alias } : null;
 }
 
@@ -632,7 +635,9 @@ function buildLegacyRows(
 export function createTakeoutServer({
 	db,
 	baseUrl,
+	adminAccessToken: configuredAdminAccessToken,
 }: ServerOptions): TakeoutServer {
+	const adminAccessToken = configuredAdminAccessToken ?? randomUUID();
 	const storedInstance = db.prepare("SELECT value FROM authority_metadata WHERE key='server_instance_id'").get() as { value: string } | undefined;
 	const serverInstanceId = storedInstance?.value ?? randomUUID();
 	if (!storedInstance) db.prepare("INSERT INTO authority_metadata(key,value) VALUES('server_instance_id',?)").run(serverInstanceId);
@@ -660,10 +665,10 @@ export function createTakeoutServer({
 			addresses: getIpAddresses(),
 		}),
 	);
-	app.get("/pair/info", (_req, res) =>
+	app.get("/pair/info", authenticate(db, adminAccessToken), authorize("ADMIN_DESKTOP"), (_req, res) =>
 		json(res, 200, getPairingInfo(db, currentBaseUrl())),
 	);
-	app.post("/pair/renew", (_req, res) => {
+	app.post("/pair/renew", authenticate(db, adminAccessToken), authorize("ADMIN_DESKTOP"), (_req, res) => {
 		const generated = createPairingToken();
 		db.prepare(
 			"INSERT INTO pairing_tokens (token, expires_at) VALUES (?, ?)",
@@ -699,7 +704,7 @@ export function createTakeoutServer({
 			);
 		const accessToken = randomUUID();
 		db.prepare(
-			"INSERT OR REPLACE INTO paired_devices (device_id, access_token, created_at, operator_alias) VALUES (?, ?, ?, ?)",
+			"INSERT OR REPLACE INTO paired_devices (device_id, access_token, created_at, operator_alias, role, revoked_at) VALUES (?, ?, ?, ?, 'STAFF', NULL)",
 		).run(deviceId, accessToken, nowIso(), operatorAlias);
 		return json(res, 200, { access_token: accessToken });
 	});
@@ -1547,6 +1552,7 @@ export function createTakeoutServer({
 		app,
 		httpServer,
 		wsServer,
+		adminAccessToken,
 		close: async () => {
 			for (const sockets of clients.values())
 				for (const socket of sockets) socket.close();
