@@ -9,9 +9,9 @@
 @source "./contexts";
 @source "./lib";
 @source "./utils";
-/* heroui-native: monorepo usa ../../node_modules; pnpm local usa ./node_modules */
-@source "../../node_modules/heroui-native/lib";
-@source "../../node_modules/heroui-native/src";
+/* A dependência é resolvida pelo node_modules do próprio app; não atravesse a raiz do projeto EAS. */
+@source "./node_modules/heroui-native/lib";
+@source "./node_modules/heroui-native/src";
 
 /* Tema light: cores da marca (logo ASSEEMG) + tokens semânticos v0 */
 @layer theme {

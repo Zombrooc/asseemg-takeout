@@ -83,4 +83,13 @@ describe("metro-resolution contract (non-regression)", () => {
     expect(config.resolver?.sourceExts).toEqual(expect.arrayContaining(["ts", "tsx", "js", "jsx"]));
     expect(config.resolver?.sourceExts).not.toEqual(["ts", "tsx", "js", "jsx"]);
   });
+
+  it("contract 7: Uniwind resolves its installation without Metro traversing above the app root", () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const metroEntry = require.resolve("uniwind/metro");
+    const resolverSource = readFileSync(metroEntry, "utf8");
+
+    expect(resolverSource).toContain('require.resolve("uniwind/package.json")');
+    expect(resolverSource).not.toContain('resolver(context, "uniwind/components", platform)');
+  });
 });

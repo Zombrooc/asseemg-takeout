@@ -22,6 +22,11 @@ catalogs:
       specifier: ^4.1.13
       version: 4.3.6
 
+patchedDependencies:
+  uniwind@1.3.2:
+    hash: 62cfbd3c8b05c0098a657c953a4123d032e5556adcfd128f0a02abacc0acb824
+    path: patches/uniwind@1.3.2.patch
+
 importers:
 
   .:
@@ -285,7 +290,7 @@ importers:
         version: 4.2.0
       uniwind:
         specifier: ^1.3.0
-        version: 1.3.2(react-native@0.86.3(@react-native/jest-preset@0.86.3(@babel/core@7.29.0)(react@19.2.3))(@types/react@19.2.7)(react@19.2.3))(react@19.2.3)(tailwindcss@4.2.0)
+        version: 1.3.2(patch_hash=62cfbd3c8b05c0098a657c953a4123d032e5556adcfd128f0a02abacc0acb824)(react-native@0.86.3(@react-native/jest-preset@0.86.3(@babel/core@7.29.0)(react@19.2.3))(@types/react@19.2.7)(react@19.2.3))(react@19.2.3)(tailwindcss@4.2.0)
       zod:
         specifier: 'catalog:'
         version: 4.3.6
@@ -16805,7 +16810,7 @@ snapshots:
 
   universalify@2.0.1: {}
 
-  uniwind@1.3.2(react-native@0.86.3(@react-native/jest-preset@0.86.3(@babel/core@7.29.0)(react@19.2.3))(@types/react@19.2.7)(react@19.2.3))(react@19.2.3)(tailwindcss@4.2.0):
+  uniwind@1.3.2(patch_hash=62cfbd3c8b05c0098a657c953a4123d032e5556adcfd128f0a02abacc0acb824)(react-native@0.86.3(@react-native/jest-preset@0.86.3(@babel/core@7.29.0)(react@19.2.3))(@types/react@19.2.7)(react@19.2.3))(react@19.2.3)(tailwindcss@4.2.0):
     dependencies:
       '@tailwindcss/node': 4.1.17
       '@tailwindcss/oxide': 4.1.17

@@ -1,0 +1,28 @@
+diff --git a/dist/metro/index.cjs b/dist/metro/index.cjs
+--- a/dist/metro/index.cjs
++++ b/dist/metro/index.cjs
+@@ -79,7 +79,10 @@ const nativeResolver = ({
+   const resolution = resolver(context, moduleName, platform);
+   if (cachedInternalBasePath === null) {
+-    const componentsResolution = resolver(context, "uniwind/components", platform);
+-    cachedInternalBasePath = componentsResolution.type === "sourceFile" ? node_path.join(node_path.dirname(componentsResolution.filePath), "../..") : "";
++    try {
++      cachedInternalBasePath = node_path.dirname(require.resolve("uniwind/package.json"));
++    } catch (_error) {
++      cachedInternalBasePath = "";
++    }
+   }
+   const isInternal = cachedInternalBasePath !== "" && context.originModulePath.startsWith(cachedInternalBasePath);
+   const isFromNodeModules = context.originModulePath.includes(`${node_path.sep}node_modules${node_path.sep}`);
+@@ -109,6 +112,9 @@ const webResolver = ({
+   const resolution = resolver(context, moduleName, platform);
+   if (cachedInternalBasePath === null) {
+-    const componentsResolution = resolver(context, "uniwind/components", platform);
+-    cachedInternalBasePath = componentsResolution.type === "sourceFile" ? node_path.join(node_path.dirname(componentsResolution.filePath), "../../../..") : "";
++    try {
++      cachedInternalBasePath = node_path.dirname(require.resolve("uniwind/package.json"));
++    } catch (_error) {
++      cachedInternalBasePath = "";
++    }
+   }
+   if (cachedInternalBasePath !== "" && context.originModulePath.startsWith(cachedInternalBasePath) || resolution.type !== "sourceFile" || !resolution.filePath.includes(`${node_path.sep}react-native-web${node_path.sep}`)) {
