@@ -75,6 +75,7 @@ export type EventParticipant = {
   birthDate?: string | null;
   sex?: string | null;
   shirtSize?: string | null;
+  windbreakerSize?: string | null;
   team?: string | null;
   ticketId: string;
   sourceTicketId?: string | null;
@@ -93,6 +94,7 @@ export type UpdateEventParticipantPayload = {
   birthDate: string;
   ticketType: string;
   shirtSize?: string | null;
+  windbreakerSize?: string | null;
   team?: string | null;
 };
 
@@ -146,6 +148,7 @@ export type LegacyEventParticipant = {
   birthDate: string;
   modality?: string | null;
   shirtSize?: string | null;
+  windbreakerSize?: string | null;
   team?: string | null;
   qrCode?: string | null;
   checkinDone: boolean;
@@ -166,6 +169,7 @@ export type CreateLegacyParticipantPayload = {
   birthDate: string;
   ticketType: string;
   shirtSize?: string | null;
+  windbreakerSize?: string | null;
   team?: string | null;
   sex?: string | null;
 };
@@ -275,6 +279,7 @@ export type WsTakeoutMessage =
       ticketName?: string | null;
       modality?: string | null;
       shirtSize?: string | null;
+      windbreakerSize?: string | null;
       team?: string | null;
       seq?: number;
     }

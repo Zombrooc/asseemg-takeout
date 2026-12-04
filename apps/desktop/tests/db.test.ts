@@ -18,6 +18,7 @@ describe("desktop database initialization", () => {
     `);
 
 		initializeDatabase(database);
+		expect(database.prepare("PRAGMA table_info(legacy_participants)").all()).toEqual(expect.arrayContaining([expect.objectContaining({ name: "windbreaker_size" })]));
 
 		expect(
 			database

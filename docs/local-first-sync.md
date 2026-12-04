@@ -52,3 +52,5 @@ On mobile, an event with a sequence is applied to `participant_entities` and adv
 - SQLite schema upgrades preserve existing operations and migrate the former entity-only provisional projection to the scoped `(event_id, source_type, entity_id)` key.
 - Mobile SQLite is not encrypted at rest. Do not log access tokens, CPF values, or full participant payloads in diagnostics.
 - FPS, memory and device-to-device propagation latency still require release-build measurements on representative physical Android/iOS devices; unit tests only verify notification isolation and state transitions.
+
+Participant snapshots and participant_updated messages may include the optional windbreakerSize field used by the premium kit confirmation UI. Older snapshots without this field remain valid.

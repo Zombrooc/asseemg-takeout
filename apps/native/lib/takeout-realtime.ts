@@ -78,6 +78,7 @@ export function applyParticipantUpdatePatch<T extends { id: string; ticketId?: s
   if (message.cpf !== undefined) patch.cpf = message.cpf;
   if (message.birthDate !== undefined) patch.birthDate = message.birthDate;
   if (message.shirtSize !== undefined) patch.shirtSize = message.shirtSize;
+  if (message.windbreakerSize !== undefined) patch.windbreakerSize = message.windbreakerSize;
   if (message.team !== undefined) patch.team = message.team;
   if (isLegacy && message.modality !== undefined) patch.modality = message.modality;
   if (!isLegacy && message.ticketName !== undefined) patch.ticketName = message.ticketName;
@@ -215,6 +216,7 @@ export function useTakeoutRealtime(
                     ...(data.cpf !== undefined ? { cpf: data.cpf } : {}),
                     ...(data.birthDate !== undefined ? { birthDate: normalizeDateOnly(data.birthDate) } : {}),
                     ...(data.shirtSize !== undefined ? { shirtSize: data.shirtSize } : {}),
+                    ...(data.windbreakerSize !== undefined ? { windbreakerSize: data.windbreakerSize } : {}),
                     ...(data.team !== undefined ? { team: data.team } : {}),
                     ...(data.modality !== undefined ? { modality: data.modality } : {}),
                     ...(data.ticketName !== undefined ? { ticketName: data.ticketName } : {}),

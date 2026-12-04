@@ -90,6 +90,7 @@ describe("participant update patch", () => {
         birthDate: "1990-01-01",
         ticketName: "10KM",
         shirtSize: "M",
+        windbreakerSize: "G",
         team: "Equipe",
       }),
     ).toEqual([
@@ -102,6 +103,7 @@ describe("participant update patch", () => {
         birthDate: "1990-01-01",
         ticketName: "10KM",
         shirtSize: "M",
+        windbreakerSize: "G",
         team: "Equipe",
       },
       participants[1],
@@ -129,6 +131,7 @@ describe("participant update patch", () => {
       birthDate: "1990-01-01",
       modality: "5KM",
       shirtSize: "M",
+      windbreakerSize: "G",
       team: "Equipe antiga",
     }];
 
@@ -146,11 +149,12 @@ describe("participant update patch", () => {
           birthDate: "2000-02-02",
           modality: "10KM",
           shirtSize: null,
+          windbreakerSize: null,
           team: null,
           checkinDone: false,
         },
       }),
-    ).toEqual([{ ...participants[0], name: "Nome novo", cpf: "", birthDate: "2000-02-02", modality: "10KM", shirtSize: null, team: null, bibNumber: 1, checkinDone: false }]);
+    ).toEqual([{ ...participants[0], name: "Nome novo", cpf: "", birthDate: "2000-02-02", modality: "10KM", shirtSize: null, windbreakerSize: null, team: null, bibNumber: 1, checkinDone: false }]);
   });
 
   it("keeps the civil birth date when realtime sends an UTC timestamp", () => {

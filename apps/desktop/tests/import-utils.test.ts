@@ -30,6 +30,14 @@ describe("desktop import utils", () => {
 		expect(buildMappedCsv(parsed.rows, mapping)).toContain('"ticket-qr-001"');
 	});
 
+	it("maps premium kit windbreaker size by its CSV header", () => {
+		const parsed = parseCsv("Nome;N\u00famero;Tamanho Kit Premium\nAna;1;G\n");
+		const mapping = autoMap(parsed.headers);
+		expect(mapping.windbreakerSize).toBe(2);
+		expect(mapRows(parsed.rows, mapping)[0].windbreakerSize).toBe("G");
+		expect(buildMappedCsv(parsed.rows, mapping)).toContain('"Tamanho do Corta Vento"');
+	});
+
 	it("rejects mappings without required fields", () => {
 		const mapping = autoMap(["CPF"]);
 		expect(mappingIsValid(mapping)).toBe(false);

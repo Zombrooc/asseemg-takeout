@@ -122,12 +122,12 @@ describe("takeout server", () => {
 		form.append("eventId", "event-qr");
 		form.append("eventName", "Corrida QR");
 		form.append("eventStartDate", "2026-09-20");
-		form.append("file", new File(["Nome;N\u00famero;QR Code\nAna;12;qr-ana-12\n"], "participants.csv", { type: "text/csv" }));
+		form.append("file", new File(["Nome;N\u00famero;QR Code;Tamanho Kit Premium\nAna;12;qr-ana-12;G\n"], "participants.csv", { type: "text/csv" }));
 		const imported = await fetch(`http://127.0.0.1:${address.port}/admin/import/legacy-csv`, { method: "POST", body: form });
 		expect(imported.status).toBe(200);
 
 		const participants = await fetch(`http://127.0.0.1:${address.port}/events/event-qr/legacy-participants`);
-		expect(await participants.json()).toMatchObject([{ name: "Ana", qrCode: "qr-ana-12" }]);
+		expect(await participants.json()).toMatchObject([{ name: "Ana", qrCode: "qr-ana-12", windbreakerSize: "G" }]);
 	});
 
 	it("keeps legacy CSV imports compatible without qrcode", async () => {

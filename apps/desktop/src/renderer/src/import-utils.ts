@@ -15,6 +15,7 @@ export type LegacyFieldKey =
 	| "sex"
 	| "modality"
 	| "shirtSize"
+	| "windbreakerSize"
 	| "team"
 	| "qrcode";
 
@@ -26,6 +27,7 @@ export const LEGACY_FIELDS: Array<{ key: LegacyFieldKey; label: string; required
 	{ key: "sex", label: "Sexo", required: false },
 	{ key: "modality", label: "Modalidade", required: false },
 	{ key: "shirtSize", label: "Tamanho da camisa", required: false },
+	{ key: "windbreakerSize", label: "Tamanho do Corta Vento", required: false },
 	{ key: "team", label: "Equipe", required: false },
 	{ key: "qrcode", label: "QR Code", required: false },
 ];
@@ -38,6 +40,7 @@ const ALIASES: Record<LegacyFieldKey, string[]> = {
 	sex: ["sexo", "genero", "gender"],
 	modality: ["modalidade", "categoria", "prova", "race", "categoria ticket"],
 	shirtSize: ["tamanho da camisa", "tamanho camisa", "camisa", "shirt size"],
+	windbreakerSize: ["tamanho do corta vento", "tamanho corta vento", "corta vento", "tamanho kit premium", "kit premium", "windbreaker size"],
 	team: ["equipe", "time", "assessoria", "team"],
 	qrcode: ["qrcode", "qr code", "codigo qr", "codigo do qr", "qr"],
 };

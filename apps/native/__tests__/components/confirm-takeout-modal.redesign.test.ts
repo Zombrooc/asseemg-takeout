@@ -18,6 +18,7 @@ describe("confirm-takeout-modal redesign", () => {
       sourceTicketId: "ticket-source-id",
       ticketName: "Meia maratona com nome longo",
       shirtSize: null,
+      windbreakerSize: "G",
       team: null,
       bibNumber: 1234,
       qrCode: "qr-1",
@@ -29,6 +30,7 @@ describe("confirm-takeout-modal redesign", () => {
       cpf: "000.000.000-00",
       ticketType: "Meia maratona com nome longo",
       shirtSize: "-",
+      windbreakerSize: "G",
       bibNumber: "#1234",
       ticketIdentifier: "ticket-source-id",
       team: "-",
@@ -44,6 +46,7 @@ describe("confirm-takeout-modal redesign", () => {
       birthDate: "1981-08-15",
       modality: "5KM",
       shirtSize: "M",
+      windbreakerSize: "G",
       team: null,
       checkinDone: false,
     };
@@ -51,6 +54,7 @@ describe("confirm-takeout-modal redesign", () => {
     expect(getTakeoutModalParticipantDetails(participant, "legacy_csv")).toMatchObject({
       ticketType: "5KM",
       shirtSize: "M",
+      windbreakerSize: "G",
       bibNumber: "#29",
       ticketIdentifier: "-",
     });
@@ -65,6 +69,7 @@ describe("confirm-takeout-modal redesign", () => {
     expect(source).toContain("Registrar entrega");
     expect(source).toContain('label="Modalidade"');
     expect(source).toContain('label="Tamanho da camisa"');
+    expect(source).toContain('label="Tamanho do Corta Vento"');
     expect(source).toContain('label="Número de peito"');
     expect(source).toContain("Confirmar check-in");
     expect(source).toContain('variant="primary"');

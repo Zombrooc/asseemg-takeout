@@ -118,3 +118,7 @@ Públicos para diagnóstico/pairing: `GET /health`, `GET /network/addresses`, `G
 - Transformar `apps/server` em backend takeout.
 - Migrar o fluxo desktop de volta para Tauri/`apps/web`.
 - Tratar o SQLite mobile como banco autoritativo ou remover a outbox por conveniência.
+
+### Premium kit windbreaker size
+
+Participants may have the optional `windbreakerSize` field. Legacy CSV import maps windbreaker or premium-kit headers; the value is stored and delivered to desktop and mobile confirmation views. Existing databases receive the legacy column through an additive migration. Older events without this value remain valid.

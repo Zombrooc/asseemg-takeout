@@ -276,6 +276,7 @@ export function ConfirmTakeoutModal({
     cpf: participantCpf,
     ticketType,
     shirtSize,
+    windbreakerSize,
     bibNumber,
     ticketIdentifier,
     team,
@@ -475,6 +476,7 @@ export function ConfirmTakeoutModal({
                   <KitCard label="Número de peito" value={bibNumber} hero={!isTablet} tablet={isTablet} />
                       <KitCard label="Modalidade" value={ticketType} tablet={isTablet} />
                       <KitCard label="Tamanho da camisa" value={shirtSize} tablet={isTablet} />
+                      <KitCard label="Tamanho do Corta Vento" value={windbreakerSize} tablet={isTablet} />
                 </XStack>
               </YStack>
 

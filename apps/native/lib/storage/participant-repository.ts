@@ -34,6 +34,9 @@ function participantPatch(
 		...(message.shirtSize !== undefined
 			? { shirtSize: message.shirtSize }
 			: {}),
+		...(message.windbreakerSize !== undefined
+			? { windbreakerSize: message.windbreakerSize }
+			: {}),
 		...(message.team !== undefined ? { team: message.team } : {}),
 	} as Partial<TakeoutParticipant>;
 }

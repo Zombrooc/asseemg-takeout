@@ -268,6 +268,7 @@ function mapParticipant(row: ParticipantRow) {
 		birthDate: normalizeBirthDate(row.birth_date),
 		sex: typeof raw.sex === "string" ? raw.sex : null,
 		shirtSize: typeof raw.shirtSize === "string" ? raw.shirtSize : null,
+		windbreakerSize: typeof (raw.windbreakerSize ?? raw.windbreaker_size ?? raw.tamanhoCortaVento ?? raw.tamanhoKitPremium) === "string" ? (raw.windbreakerSize ?? raw.windbreaker_size ?? raw.tamanhoCortaVento ?? raw.tamanhoKitPremium) : null,
 		team: typeof raw.team === "string" ? raw.team : null,
 		ticketId: row.ticket_id,
 		sourceTicketId: typeof raw.ticketId === "string" ? raw.ticketId : null,
@@ -381,6 +382,7 @@ function mapLegacyParticipant(
 		birthDate: normalizeBirthDate(String(row.birth_date_iso)) ?? "",
 		modality: row.modality ?? null,
 		shirtSize: row.shirt_size ?? null,
+		windbreakerSize: row.windbreaker_size ?? null,
 		team: row.team ?? null,
 		qrCode: row.qrcode ?? null,
 		checkinDone: Boolean(checkin),
@@ -567,6 +569,7 @@ function buildLegacyRows(
 	birthDate: string;
 	modality: string;
 	shirtSize: string;
+	windbreakerSize: string;
 	team: string;
 	qrcode: string;
 }> {
@@ -605,6 +608,7 @@ function buildLegacyRows(
 			"camisa",
 			"shirt size",
 		]),
+		windbreakerSize: headerIndex(headers, ["tamanho do corta vento", "tamanho corta vento", "corta vento", "tamanho kit premium", "kit premium", "windbreaker size"]),
 		team: headerIndex(headers, ["equipe", "time", "assessoria", "team"]),
 		qrcode: headerIndex(headers, ["qrcode", "qr code", "codigo qr", "codigo do qr", "qr"]),
 	};
@@ -618,6 +622,7 @@ function buildLegacyRows(
 			birthDate: row[index.birthDate] ?? "",
 			modality: row[index.modality] ?? "",
 			shirtSize: row[index.shirtSize] ?? "",
+			windbreakerSize: row[index.windbreakerSize] ?? "",
 			team: row[index.team] ?? "",
 			qrcode: row[index.qrcode] ?? "",
 		}))
@@ -846,7 +851,7 @@ export function createTakeoutServer({
 		if (checked) return error(res, 409, "participant already checked in");
 		const result = db
 			.prepare(
-				"UPDATE participants SET name = ?, cpf = ?, birth_date = ?, raw_json = json_set(COALESCE(raw_json, '{}'), '$.ticketName', ?, '$.shirtSize', ?, '$.team', ?) WHERE id = ? AND event_id = ?",
+				"UPDATE participants SET name = ?, cpf = ?, birth_date = ?, raw_json = json_set(COALESCE(raw_json, '{}'), '$.ticketName', ?, '$.shirtSize', ?, '$.windbreakerSize', ?, '$.team', ?) WHERE id = ? AND event_id = ?",
 			)
 			.run(
 				name,
@@ -854,6 +859,7 @@ export function createTakeoutServer({
 				birthDate,
 				ticketType,
 				body.shirtSize ?? null,
+				body.windbreakerSize ?? null,
 				body.team ?? null,
 				req.params.participantId,
 				req.params.eventId,
@@ -874,6 +880,7 @@ export function createTakeoutServer({
 			birthDate: updated.birthDate,
 			ticketName: updated.ticketName,
 			shirtSize: updated.shirtSize,
+			windbreakerSize: updated.windbreakerSize,
 			team: updated.team,
 			source_type: "json_sync",
 		});
@@ -1106,7 +1113,7 @@ export function createTakeoutServer({
 			);
 			upsertEvent.run(eventId, eventName, eventStartDate, eventEndDate, eventStartTime, timestamp, "legacy_csv");
 			const insertParticipant = db.prepare(
-				"INSERT INTO legacy_participants (id,event_id,bib_number,full_name,sex,cpf_digits,birth_date_iso,modality,shirt_size,team,qrcode,raw_json,created_at,updated_at,is_manual) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,0)",
+				"INSERT INTO legacy_participants (id,event_id,bib_number,full_name,sex,cpf_digits,birth_date_iso,modality,shirt_size,windbreaker_size,team,qrcode,raw_json,created_at,updated_at,is_manual) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0)",
 			);
 			let imported = 0;
 			for (const row of rows) {
@@ -1122,6 +1129,7 @@ export function createTakeoutServer({
 					normalizeBirthDate(row.birthDate) || "1900-01-01",
 					row.modality || null,
 					row.shirtSize || null,
+					row.windbreakerSize || null,
 					row.team || null,
 					row.qrcode || null,
 					JSON.stringify(row),
@@ -1252,7 +1260,7 @@ export function createTakeoutServer({
 		const timestamp = nowIso();
 		db.transaction(() => {
 			db.prepare(
-				"INSERT INTO legacy_participants (id,event_id,bib_number,full_name,sex,cpf_digits,birth_date_iso,modality,shirt_size,team,raw_json,created_at,updated_at,is_manual) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,1)",
+				"INSERT INTO legacy_participants (id,event_id,bib_number,full_name,sex,cpf_digits,birth_date_iso,modality,shirt_size,windbreaker_size,team,raw_json,created_at,updated_at,is_manual) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,1)",
 			).run(
 				id,
 				req.params.eventId,
@@ -1263,6 +1271,7 @@ export function createTakeoutServer({
 				String(body.birthDate),
 				body.ticketType,
 				body.shirtSize ?? null,
+				body.windbreakerSize ?? null,
 				body.team ?? null,
 				JSON.stringify(body),
 				timestamp,
@@ -1285,6 +1294,7 @@ export function createTakeoutServer({
 			birthDate: created.birthDate,
 			modality: created.modality,
 			shirtSize: created.shirtSize,
+			windbreakerSize: created.windbreakerSize,
 			team: created.team,
 			source_type: "legacy_csv",
 		});
@@ -1294,7 +1304,7 @@ export function createTakeoutServer({
 		const body = req.body ?? {};
 		const result = db
 			.prepare(
-				"UPDATE legacy_participants SET full_name=?,cpf_digits=?,birth_date_iso=?,modality=?,shirt_size=?,team=?,updated_at=? WHERE id=? AND event_id=? AND NOT EXISTS (SELECT 1 FROM legacy_checkins WHERE participant_id=? AND status='CONFIRMED')",
+				"UPDATE legacy_participants SET full_name=?,cpf_digits=?,birth_date_iso=?,modality=?,shirt_size=?,windbreaker_size=?,team=?,updated_at=? WHERE id=? AND event_id=? AND NOT EXISTS (SELECT 1 FROM legacy_checkins WHERE participant_id=? AND status='CONFIRMED')",
 			)
 			.run(
 				String(body.name ?? "").trim(),
@@ -1302,6 +1312,7 @@ export function createTakeoutServer({
 				String(body.birthDate ?? ""),
 				body.ticketType ?? null,
 				body.shirtSize ?? null,
+				body.windbreakerSize ?? null,
 				body.team ?? null,
 				nowIso(),
 				req.params.participantId,
@@ -1323,6 +1334,7 @@ export function createTakeoutServer({
 			birthDate: updated.birthDate,
 			modality: updated.modality,
 			shirtSize: updated.shirtSize,
+			windbreakerSize: updated.windbreakerSize,
 			team: updated.team,
 			source_type: "legacy_csv",
 		});
