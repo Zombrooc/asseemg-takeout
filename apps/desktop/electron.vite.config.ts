@@ -3,7 +3,9 @@ import react from "@vitejs/plugin-react";
 import { defineConfig, externalizeDepsPlugin } from "electron-vite";
 
 export default defineConfig({
-  main: { plugins: [externalizeDepsPlugin()] },
+  // Workspace packages publish TypeScript sources. They must be bundled into
+  // Electron's main process: Node refuses to strip types under app.asar/node_modules.
+  main: { plugins: [externalizeDepsPlugin({ exclude: ["@pickup/api"] })] },
   preload: {
     plugins: [externalizeDepsPlugin()],
     build: { rollupOptions: { output: { format: "cjs" } } },
