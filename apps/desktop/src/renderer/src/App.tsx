@@ -1520,6 +1520,7 @@ function AuditPage({ event }: { event?: EventSummary | null }) {
 	const events = useAsync(api.events, [], [] as EventSummary[]);
 	const [selectedEventId, setSelectedEventId] = useState(event?.eventId ?? "");
 	const [status, setStatus] = useState("");
+	const [participantSearch, setParticipantSearch] = useState("");
 	const eventId = resolveAuditEventId(event, selectedEventId);
 	useEffect(() => {
 		setSelectedEventId(event?.eventId ?? "");
@@ -1532,6 +1533,14 @@ function AuditPage({ event }: { event?: EventSummary | null }) {
 		[eventId, status],
 		[] as AuditEvent[],
 	);
+	const normalizedSearch = participantSearch.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
+	const normalizedCpfSearch = normalizedSearch.replace(/\D/g, "");
+	const filteredAudit = audit.data.filter((item) => {
+		if (!normalizedSearch) return true;
+		const name = (item.participant_name ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
+		const cpf = (item.participant_cpf ?? "").replace(/\D/g, "");
+		return name.includes(normalizedSearch) || (!!normalizedCpfSearch && cpf.includes(normalizedCpfSearch));
+	});
 	return (
 		<div className="page">
 			<PageHeader
@@ -1547,6 +1556,13 @@ function AuditPage({ event }: { event?: EventSummary | null }) {
 				}
 			/>
 			<div className="filter-row">
+				<input
+					type="search"
+					aria-label="Buscar por nome ou CPF do participante"
+					placeholder="Buscar participante por nome ou CPF"
+					value={participantSearch}
+					onChange={(change) => setParticipantSearch(change.target.value)}
+				/>
 				{event ? (
 					<div className="audit-event-context" aria-label="Evento da auditoria">
 						<span>Evento</span>
@@ -1583,11 +1599,11 @@ function AuditPage({ event }: { event?: EventSummary | null }) {
 				/>
 			) : audit.loading ? (
 				<Loading />
-			) : audit.data.length === 0 ? (
+			) : filteredAudit.length === 0 ? (
 				<Empty
 					icon={<ClipboardList />}
-					title="Sem registros"
-					detail="Ainda não existem operações para este evento."
+					title={normalizedSearch ? "Nenhum resultado para a busca" : "Sem registros"}
+					detail={normalizedSearch ? "Tente outro nome ou CPF." : "Ainda não existem operações para este evento."}
 				/>
 			) : (
 				<div className="table-card">
@@ -1604,7 +1620,7 @@ function AuditPage({ event }: { event?: EventSummary | null }) {
 							</tr>
 						</thead>
 						<tbody>
-							{audit.data.map((item, index) => (
+							{filteredAudit.map((item, index) => (
 								<tr key={`${item.request_id}-${index}`}>
 									<td>
 										{new Date(
