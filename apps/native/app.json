@@ -8,7 +8,7 @@
     },
     "name": "ASSEEMG Retira - Mobile",
     "slug": "asseemg-takeout",
-    "version": "2.0.1",
+    "version": "2.0.2",
     "plugins": [
       "expo-font",
       [
